@@ -34,8 +34,11 @@ const envSchema = z.object({
 
     // LLM providers: all optional, the planner falls back down the chain
     GROQ_API_KEY: optional(z.string()),
+    GROQ_MODEL: optional(z.string()),
     GEMINI_API_KEY: optional(z.string()),
+    GEMINI_MODEL: optional(z.string()),
     OPENROUTER_API_KEY: optional(z.string()),
+    OPENROUTER_MODEL: optional(z.string()),
 });
 
 const parsed = envSchema.safeParse(process.env);

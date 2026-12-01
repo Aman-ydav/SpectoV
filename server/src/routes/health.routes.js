@@ -15,7 +15,7 @@ router.get(
             new ApiResponse(
                 dbUp ? 200 : 503,
                 { status: dbUp ? "ok" : "degraded", db: dbUp, uptimeSec: Math.round(process.uptime()) },
-                dbUp ? "Sankalp API is live" : "Database unavailable"
+                dbUp ? "Dwim API is live" : "Database unavailable"
             )
         );
     })

@@ -1,8 +1,8 @@
 {
-  "name": "sankalp-server",
+  "name": "dwim-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Sankalp API: Express + MongoDB",
+  "description": "Dwim API: Express + MongoDB",
   "type": "module",
   "main": "src/index.js",
   "engines": {

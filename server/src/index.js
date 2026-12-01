@@ -6,7 +6,7 @@ async function main() {
     await connectDB();
 
     const server = app.listen(env.PORT, () => {
-        console.info(`[server] Sankalp API listening on :${env.PORT} (${env.NODE_ENV})`);
+        console.info(`[server] Dwim API listening on :${env.PORT} (${env.NODE_ENV})`);
     });
 
     // Render sends SIGTERM on deploy/restart: finish in-flight requests, then close the DB

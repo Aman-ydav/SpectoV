@@ -1,8 +1,8 @@
 {
-  "name": "sankalp",
+  "name": "dwim",
   "private": true,
   "version": "0.1.0",
-  "description": "Sankalp: an intent-native web app. Say what you need; it plans, checks permissions, acts on the real app, verifies, and keeps an audit trail.",
+  "description": "Dwim: do what I mean, safely. An intent-native web app that plans, checks permissions, acts on the real app, verifies, and keeps an audit trail.",
   "scripts": {
     "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "build": "npm run build --prefix client",

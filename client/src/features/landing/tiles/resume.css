@@ -1,0 +1,93 @@
+/* ResumeTile: a kit Phone pinned top-left, cropped by the tile. Inside the screen 1px = 1pt. Scoped under .lt-rsm. */
+
+/* The tile is the crop: the stage masks the phone that runs off its right and bottom edges */
+.lt-rsm .ss-stage {
+    overflow: hidden;
+}
+
+.lt-rsm .lt-rsm-app {
+    display: grid;
+    gap: 12px;
+    padding: 6px 16px 0;
+    font-family: -apple-system, system-ui, sans-serif;
+    color: var(--ss-text-strong);
+}
+
+.lt-rsm .lt-rsm-card {
+    box-sizing: border-box;
+    display: grid;
+    gap: 9px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--ss-canvas);
+    box-shadow: 0 0 0 1px var(--ss-line);
+}
+
+/* On the dark screen the card lifts with a lighter surface, never a shadow */
+.lt-rsm .lt-rsm-app[data-dark] .lt-rsm-card {
+    background: var(--ss-surface);
+}
+
+.lt-rsm .lt-rsm-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 16px;
+    color: var(--ss-text);
+}
+
+.lt-rsm .lt-rsm-from {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.lt-rsm .lt-rsm-step {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.lt-rsm .lt-rsm-title {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+}
+
+.lt-rsm .lt-rsm-segs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 2px 0 4px;
+}
+
+.lt-rsm .lt-rsm-seg {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ss-ink-4);
+    transition: background-color 0.4s ease;
+}
+
+.lt-rsm .lt-rsm-seg[data-on] {
+    background: var(--ss-accent);
+}
+
+.lt-rsm .lt-rsm-card[data-phase="done"] .lt-rsm-seg[data-on] {
+    background: var(--ss-success);
+}
+
+.lt-rsm .lt-rsm-btn {
+    width: 100%;
+    justify-content: center;
+}
+
+/* The rest of the list under the card: filler rows, cut by the tile */
+.lt-rsm .lt-rsm-list {
+    display: grid;
+}

@@ -1,0 +1,77 @@
+/* PermsTile: all rules nested under .lt-perm-root; class prefix lt-perm- */
+.lt-perm-root {
+  & .ss-stage {
+    overflow: hidden;
+  }
+
+  /* One card that fills the picture with the same gutter on every side */
+  & .lt-perm-card {
+    position: absolute;
+    inset: var(--g);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-ink-3);
+  }
+
+  & .lt-perm-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  & .lt-perm-title {
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ss-text-strong);
+  }
+
+  & .lt-perm-limit {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--ss-text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* the kit's segmented control, a step larger so it reads at tile size; colour-only restyle */
+  & .lt-perm-seg {
+    --ss-row: 34px;
+  }
+
+  & .lt-perm-seg .ss-seg__option {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+
+  & .lt-perm-seg .ss-seg__thumb {
+    box-shadow: 0 0 0 1px var(--ss-ink-3);
+  }
+
+  & .lt-perm-result {
+    display: flex;
+    min-height: 26px;
+    align-items: center;
+  }
+
+  & .lt-perm-badge {
+    height: 26px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* where the pointer rests between beats: empty surface inside the card, bottom right */
+  & .lt-perm-rest {
+    position: absolute;
+    right: calc(var(--g, 24px) + 18px);
+    bottom: calc(var(--g, 24px) + 22px);
+    width: 4px;
+    height: 4px;
+  }
+}

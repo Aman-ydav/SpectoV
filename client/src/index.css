@@ -36,6 +36,7 @@
     --warning-ink: #9a5a00;
     --danger-ink: #b42318;
     --info-ink: #1f55b3;
+    --brand-ink: #b34100; /* saffron for small text on light surfaces (AA) */
 
     --ease-out-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
@@ -64,6 +65,7 @@
     --warning-ink: #fbbf4a;
     --danger-ink: #fda29b;
     --info-ink: #84adff;
+    --brand-ink: #ff8f55;
 }
 
 @theme inline {
@@ -97,6 +99,7 @@
     --color-warning-ink: var(--warning-ink);
     --color-danger-ink: var(--danger-ink);
     --color-info-ink: var(--info-ink);
+    --color-brand-ink: var(--brand-ink);
 
     --radius-sm: calc(var(--radius) - 6px);
     --radius-md: calc(var(--radius) - 4px);

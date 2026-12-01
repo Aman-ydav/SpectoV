@@ -1,0 +1,176 @@
+/* PrivacyTile: all rules nested under .lt-priv-root; class prefix lt-priv- */
+.lt-priv-root {
+  & .ss-stage {
+    overflow: hidden;
+  }
+
+  /* ONE card fills the picture with the same gutter on every side; three equal sections inside */
+  & .lt-priv {
+    position: absolute;
+    inset: var(--g);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-ink-3);
+  }
+
+  & .lt-priv-sec {
+    flex: 1 1 0;
+    min-height: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 18px;
+  }
+
+  & .lt-priv[data-stacked] .lt-priv-sec {
+    padding: 12px; /* one value on every side */
+  }
+
+  & .lt-priv-label {
+    margin-bottom: 7px;
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ss-text-faint);
+  }
+
+  & .lt-priv-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ss-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  & .lt-priv[data-stacked] .lt-priv-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ---- 1. the private parts, picked out (no padding: the highlight hugs the words) ---- */
+  & .lt-priv-pii {
+    white-space: nowrap; /* a marked value never breaks across lines: one box per highlight */
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    background: transparent;
+    box-shadow: inset 0 -1.5px 0 transparent;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  & .lt-priv-pii[data-on] {
+    background: var(--ss-warning-soft);
+    box-shadow: inset 0 -1.5px 0 var(--ss-warning);
+  }
+
+  /* ---- 2/3. tokens: the placeholder that stands in for a private value ---- */
+  & .lt-priv-seg {
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+
+  & .lt-priv-seg[data-on] {
+    opacity: 1;
+  }
+
+  & .lt-priv-tok {
+    display: inline-block;
+    padding: 0 6px;
+    margin: 1px 3px;
+    border-radius: 6px;
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent-text);
+    font-family: var(--ss-mono);
+    font-size: 0.86em;
+    line-height: 1.45;
+    font-weight: 500;
+    transition: background-color 0.4s ease, color 0.4s ease, padding 0.4s ease, margin 0.4s ease;
+  }
+
+  /* restored on your side: the real value, a plain word again (the pill's padding folds away) */
+  & .lt-priv-tok[data-real] {
+    padding: 0;
+    margin: 1px 0;
+    background: transparent;
+    color: var(--ss-text-strong);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 600;
+    transition: background-color 0.4s ease 0.15s, color 0.4s ease 0.15s, padding 0.45s cubic-bezier(0.45, 0, 0.1, 1) 0.1s, margin 0.45s cubic-bezier(0.45, 0, 0.1, 1) 0.1s;
+  }
+
+  /* fixed lines: nothing in the answer may wrap */
+  & .lt-priv-reply {
+    white-space: nowrap;
+  }
+
+  /* the answer and its invisible twin share one grid cell: the box is the taller of the two */
+  & .lt-priv-twin {
+    display: grid;
+  }
+
+  & .lt-priv-twin > * {
+    grid-area: 1 / 1;
+  }
+
+  & .lt-priv-ghost {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* a placeholder answer: quiet bars in the same footprint as the text that replaces them */
+  & .lt-priv-bars {
+    display: grid;
+    gap: 9px;
+    padding: 4px 0;
+  }
+
+  /* keep the kit's single-cell stacking (grid): the box is the larger of its states, never the sum */
+  & .lt-priv-states {
+    display: grid;
+    width: 100%;
+  }
+
+  /* ---- the hairline between sections, with its connector disc straddling it ---- */
+  & .lt-priv-rule {
+    position: relative;
+    flex: none;
+    height: 1px;
+    background: var(--ss-ink-3);
+    transition: background-color 0.3s ease;
+  }
+
+  & .lt-priv-rule[data-on] {
+    background: color-mix(in srgb, var(--ss-accent) 45%, transparent);
+  }
+
+  & .lt-priv-disc {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ss-surface);
+    box-shadow: inset 0 0 0 1px var(--ss-ink-4);
+    color: var(--ss-icon);
+    transition: color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  }
+
+  & .lt-priv-rule[data-on] .lt-priv-disc {
+    background: color-mix(in srgb, var(--ss-accent) 14%, var(--ss-surface));
+    color: var(--ss-accent-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ss-accent) 38%, transparent);
+  }
+}

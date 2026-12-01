@@ -5,6 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#faf9f7" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* Set the theme before first paint (no white flash in dark mode). Reads the dwim_theme cookie. */
+      (function () {
+        try {
+          var m = document.cookie.match(/(?:^|; )dwim_theme=(light|dark|system)/);
+          var p = m ? m[1] : "system";
+          var dark = p === "dark" || (p === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var r = document.documentElement;
+          if (dark) r.classList.add("dark");
+          r.style.colorScheme = dark ? "dark" : "light";
+          var t = document.querySelector('meta[name="theme-color"]');
+          if (t) t.setAttribute("content", dark ? "#0e0e0d" : "#faf9f7");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="Dwim: do what I mean, safely. Say what you need; it plans the steps, checks permissions, acts on the real app, verifies the result, and keeps an audit trail." />
     <title>Dwim: do what I mean, safely</title>
   </head>

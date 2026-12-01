@@ -35,7 +35,11 @@ export default function LoginPage() {
         setServerErrors((s) => ({ ...s, [field]: "" }));
         setFormError("");
     };
-    const blur = (field) => () => setTouched((t) => ({ ...t, [field]: true }));
+    // Leaving an EMPTY field isn't an error yet (e.g. clicking the theme toggle from the autofocused input);
+    // "required" shows after a submit attempt, format errors show once something was typed.
+    const blur = (field) => () => {
+        if (values[field] !== "") setTouched((t) => ({ ...t, [field]: true }));
+    };
 
     async function onSubmit(e) {
         e.preventDefault();

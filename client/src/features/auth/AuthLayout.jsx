@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { brand } from "@/config/brand.js";
 import { Wordmark } from "@/components/Wordmark.jsx";
+import { ThemeToggle } from "@/components/theme/ThemeToggle.jsx";
 import { PublicFooter } from "@/components/PublicFooter.jsx";
 
 // A small static preview of "plan before it runs": tells the product story beside the form.
@@ -46,7 +47,10 @@ export function AuthLayout({ title, subtitle, children, footer }) {
         <div className="grid min-h-screen grid-rows-[1fr_auto] bg-background">
             <div className="grid lg:grid-cols-2">
                 <main className="flex flex-col px-6 py-8 sm:px-10">
-                    <Wordmark />
+                    <div className="flex items-center justify-between">
+                        <Wordmark />
+                        <ThemeToggle />
+                    </div>
                     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-10">
                         <header className="grid gap-1.5">
                             <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>

@@ -1,0 +1,149 @@
+/* ProveDemo. All rules belong to this demo (scoped under .lp-prv). */
+.lp-prv {
+    & .ss-stage {
+        overflow: hidden;
+        border-radius: 0;
+        background: var(--ss-well);
+    }
+
+    .lp-prv-win {
+        position: absolute;
+    }
+
+    .lp-prv-body {
+        display: grid;
+        grid-template-columns: 218px minmax(0, 1fr);
+        gap: 22px;
+        height: 100%;
+        padding: 18px var(--rpad) 0 18px;
+        --ss-row-title: 13.5px;
+        --ss-row-line: 18px;
+    }
+
+    /* ── The screen ── */
+    .lp-prv-screen {
+        min-width: 0;
+    }
+    .lp-prv-title {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--ss-text-strong);
+    }
+    .lp-prv-table {
+        margin: 0 -8px; /* the rows' inset fill lines up with the title's edge */
+    }
+    .lp-prv-all {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 8px 9px 8px;
+        margin-bottom: 2px;
+        border-bottom: 1px solid var(--ss-line);
+    }
+    .lp-prv-all-label {
+        font-size: 12.5px;
+        line-height: 18px;
+        color: var(--ss-text-faint);
+    }
+    .lp-prv-dots {
+        display: flex;
+        gap: 8px;
+        padding: 4px 0;
+    }
+
+    /* ── The read-back panel ── */
+    .lp-prv-panel {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--ss-line);
+        border-radius: var(--ss-radius-lg);
+        background: var(--ss-surface);
+    }
+    .lp-prv-step {
+        display: grid;
+        gap: 6px;
+    }
+    .lp-prv-step-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 22px;
+    }
+    .lp-prv-step-title {
+        flex: 1;
+        min-width: 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--ss-text-strong);
+    }
+    .lp-prv-badge {
+        flex: none;
+        min-width: 78px;
+        display: inline-flex;
+        justify-content: flex-end;
+    }
+    .lp-prv-read {
+        display: block;
+        padding-left: 26px; /* under the step title, past the check */
+        font-size: 12.5px;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ss-text);
+        opacity: 0;
+        transition: opacity 0.3s ease, color 0.2s ease;
+    }
+    .lp-prv-read[data-on] {
+        opacity: 1;
+    }
+    .lp-prv-read[data-bad] {
+        color: var(--ss-danger-text);
+    }
+    .lp-prv-receipt {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        /* the receipt text starts exactly where the step titles start (check 18 + gap 8) */
+        padding: 10px 12px 10px 8px;
+        border-radius: var(--ss-radius-md);
+        background: var(--ss-success-soft);
+        color: var(--ss-success-text);
+    }
+    .lp-prv-receipt-text {
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 18px;
+        color: var(--ss-text-strong);
+    }
+
+    /* ── Narrow: the panel is the subject; the table becomes five dots ── */
+    .lp-prv-body[data-narrow] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px var(--rpad) 0 14px;
+        .lp-prv-title {
+            margin-bottom: 6px;
+        }
+        .lp-prv-panel {
+            gap: 12px;
+            padding: 12px;
+        }
+        .lp-prv-read {
+            font-size: 12px;
+            padding-left: 26px;
+        }
+        .lp-prv-badge {
+            min-width: 70px;
+        }
+        .lp-prv-step-title {
+            font-size: 13px;
+        }
+    }
+}

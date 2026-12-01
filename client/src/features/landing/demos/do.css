@@ -1,0 +1,184 @@
+/* DoDemo. All rules belong to this demo (scoped under .lp-do). */
+.lp-do {
+    & .ss-stage {
+        overflow: hidden;
+        border-radius: 0;
+        background: var(--ss-well);
+    }
+
+    .lp-do-win {
+        position: absolute;
+    }
+
+    .lp-do-body {
+        display: grid;
+        grid-template-columns: 206px minmax(0, 1fr);
+        gap: 20px;
+        height: 100%;
+        padding: 18px var(--rpad) 0 18px;
+        --ss-row-title: 14px;
+        --ss-row-line: 18px;
+    }
+
+    /* ── The run ── */
+    .lp-do-run {
+        display: grid;
+        align-content: start;
+        gap: 14px;
+        min-width: 0;
+    }
+    .lp-do-sentence {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: var(--ss-radius-lg);
+        background: var(--ss-canvas);
+        color: var(--ss-text);
+    }
+    .lp-do-sentence .ss-icon {
+        flex: none;
+    }
+    .lp-do-sentence-text {
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 18px;
+        color: var(--ss-text-strong);
+        white-space: normal;
+    }
+    .lp-do-steps {
+        margin: 0 -8px; /* the rows' inset fill lines up with the sentence's edge */
+    }
+    .lp-do-step-title {
+        font-size: 14px;
+        line-height: 18px;
+    }
+    .lp-do-step-detail {
+        display: block;
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--ss-text-faint);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .lp-do-step-detail[data-on] {
+        opacity: 1;
+    }
+    .lp-do-verified {
+        opacity: 0;
+        transform: translateY(4px);
+        will-change: transform;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .lp-do-verified[data-on] {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* ── The report ── */
+    .lp-do-report {
+        display: grid;
+        align-content: start;
+        gap: 12px;
+        min-width: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--ss-line);
+        border-radius: var(--ss-radius-lg);
+        background: var(--ss-surface);
+    }
+    .lp-do-report-titles,
+    .lp-do-chart {
+        position: relative;
+        display: grid;
+    }
+    /* skeleton and real content share one cell and crossfade */
+    .lp-do-skel,
+    .lp-do-real {
+        grid-area: 1 / 1;
+        display: grid;
+        gap: 6px;
+        align-content: start;
+        transition: opacity 0.3s ease;
+    }
+    .lp-do-skel {
+        opacity: 0;
+    }
+    .lp-do-skel[data-on] {
+        opacity: 1;
+    }
+    .lp-do-real {
+        opacity: 0;
+    }
+    .lp-do-real[data-on] {
+        opacity: 1;
+    }
+    .lp-do-report-title {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--ss-text-strong);
+    }
+    .lp-do-report-sub {
+        display: block;
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--ss-text-faint);
+    }
+    .lp-do-file {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px 8px 12px;
+        border-radius: var(--ss-radius-md);
+        background: var(--ss-canvas);
+        color: var(--ss-text);
+    }
+    .lp-do-file-name {
+        flex: 1;
+        min-width: 0;
+        font-size: 12.5px;
+        line-height: 18px;
+        color: var(--ss-text-strong);
+    }
+
+    /* ── Narrow: the steps become a strip above the report ── */
+    .lp-do-body[data-narrow] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px var(--rpad) 0 12px;
+        .lp-do-run {
+            gap: 10px;
+        }
+        .lp-do-sentence {
+            padding: 8px 10px;
+        }
+        .lp-do-sentence-text {
+            font-size: 12px;
+        }
+        .lp-do-strip {
+            display: flex;
+            gap: 14px;
+        }
+        .lp-do-strip-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lp-do-strip-label {
+            font-size: 12px;
+            color: var(--ss-text);
+        }
+        .lp-do-verified {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: none;
+        }
+        .lp-do-report {
+            gap: 8px;
+            padding: 12px 12px;
+        }
+    }
+}

@@ -1,0 +1,192 @@
+/* PlanTile: all rules nested under .lt-plan-root; class prefix lt-plan- */
+.lt-plan-root {
+  /* readable sizes for a hero: the kit's row scale, a step larger (tokens, not geometry) */
+  & .ss-row {
+    --ss-row-title: 14px;
+    --ss-row-subtitle: 12px;
+    --ss-row-meta: 12.5px;
+    --ss-row-line: 20px;
+    --ss-row-line-2: 16px;
+  }
+
+  & .ss-stage {
+    overflow: hidden;
+  }
+
+  /* ---- the window behind: placed by inline left/top/width/height, a corner bleed ---- */
+  & .lt-plan-win {
+    position: absolute;
+  }
+
+  & .lt-plan-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 12px;
+  }
+
+  & .lt-plan-navitem {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+  }
+
+  & .lt-plan-navitem[data-active] {
+    background: var(--ss-ink-2);
+  }
+
+  /* a gap between nav groups */
+  & .lt-plan-navitem[data-gap] {
+    margin-top: 14px;
+  }
+
+  & .lt-plan-list {
+    padding: 4px 8px 0;
+  }
+
+  /* a row title sits in the kit's fixed line box: size the span to it so no ascender is shaved */
+  & .lt-plan-name,
+  & .lt-plan-step-title,
+  & .lt-plan-step-sub,
+  & .lt-plan-amt {
+    line-height: inherit;
+  }
+
+  & .lt-plan-name {
+    font-weight: 500;
+    color: var(--ss-text-strong);
+  }
+
+  & .lt-plan-amt {
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-strong);
+  }
+
+  /* ---- the sheet: one card, pinned to the top gutter, running off the bottom ---- */
+  & .lt-plan-col {
+    position: absolute;
+    box-sizing: border-box;
+    border-radius: 16px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-ink-3);
+    overflow: hidden;
+  }
+
+  & .lt-plan-lhead {
+    margin: 16px 16px 6px; /* margin, not padding: the words keep the card's inset */
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+  }
+  /* ---- the intent card in front ---- */
+  & .lt-plan-card {
+    box-sizing: border-box;
+    background: var(--ss-ink-1);
+    box-shadow: inset 0 -1px 0 var(--ss-ink-3);
+  }
+
+  & .lt-plan-ask {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    box-sizing: border-box;
+    min-height: var(--ask-min, 76px); /* the sentence's lines are held from the first frame: typing never grows the card */
+    padding: 16px 16px 14px;
+    color: var(--ss-icon);
+  }
+
+  & .lt-plan-ask .ss-icon {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  & .lt-plan-q {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    color: var(--ss-text-strong);
+  }
+
+  & .lt-plan-ph {
+    color: var(--ss-text-faint);
+    font-weight: 400;
+  }
+
+  & .lt-plan-caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--ss-accent);
+    animation: lt-plan-blink 1.05s steps(1) infinite;
+  }
+
+  /* ---- the plan ---- */
+  & .lt-plan-plan {
+    padding: 4px 8px 6px;
+    border-top: 1px solid var(--ss-ink-2);
+  }
+
+  & .lt-plan-step-title {
+    font-weight: 500;
+    color: var(--ss-text-strong);
+  }
+
+  & .lt-plan-step-sub {
+    color: var(--ss-text);
+  }
+
+  & .lt-plan-hold {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ss-warning-soft);
+    color: var(--ss-warning-text);
+  }
+
+  /* ---- the footer ---- */
+  & .lt-plan-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--ss-ink-2);
+  }
+
+  /* the primary button in ink (ink text on brand fills is for accent surfaces; this is a plain action) */
+  & .lt-plan-run[data-variant="primary"] {
+    background: var(--ss-text-strong);
+    color: var(--ss-surface);
+  }
+
+  & .lt-plan-run[data-variant="primary"][data-hover] {
+    background: color-mix(in srgb, var(--ss-text-strong), var(--ss-surface) 14%);
+  }
+
+  /* where the pointer rests: empty window surface, bottom right */
+  & .lt-plan-rest {
+    position: absolute;
+    right: 34px;
+    bottom: 22px;
+    width: 4px;
+    height: 4px;
+  }
+}
+
+@keyframes lt-plan-blink {
+  50% {
+    opacity: 0;
+  }
+}

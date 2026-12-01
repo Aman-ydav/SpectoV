@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { brand } from "@/config/brand.js";
 import { PublicFooter } from "@/components/PublicFooter.jsx";
 import { Wordmark } from "@/components/Wordmark.jsx";
+import { ThemeToggle } from "@/components/theme/ThemeToggle.jsx";
 import { usePageTitle } from "@/lib/usePageTitle.js";
 
 /** Shared page for Privacy, Terms and Security: title, version/effective date, readable column. */
@@ -14,9 +15,12 @@ export function LegalLayout({ title, summary, children }) {
         <div className="grid min-h-screen grid-rows-[auto_1fr_auto] bg-background">
             <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-6 py-6">
                 <Wordmark />
-                <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-transform duration-200 hover:-translate-x-0.5 hover:text-foreground">
-                    <ArrowLeft className="size-4" /> Back
-                </Link>
+                <div className="flex items-center gap-3">
+                    <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-transform duration-200 hover:-translate-x-0.5 hover:text-foreground">
+                        <ArrowLeft className="size-4" /> Back
+                    </Link>
+                    <ThemeToggle />
+                </div>
             </header>
             <main className="mx-auto w-full max-w-3xl px-6 pb-16 pt-4">
                 <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>

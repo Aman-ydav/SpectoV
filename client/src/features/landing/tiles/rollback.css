@@ -1,0 +1,153 @@
+/* RollbackTile: three steps down the left, an undo arrow up the right. Scoped under .lt-roll. */
+
+.lt-roll .lt-roll-root {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--ss-font);
+    color: var(--ss-text-strong);
+}
+
+.lt-roll .lt-roll-inner {
+    display: grid;
+    gap: 22px;
+    /* leave room on the right for the undo rail */
+    padding-right: 30px;
+    box-sizing: border-box;
+}
+
+.lt-roll .lt-roll-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lt-roll .lt-roll-row {
+    display: grid;
+    grid-template-columns: var(--lt-roll-mark, 20px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    min-height: 28px;
+}
+
+.lt-roll .lt-roll-markbox {
+    display: grid;
+    place-items: center;
+    width: var(--lt-roll-mark, 20px);
+    height: var(--lt-roll-mark, 20px);
+}
+
+.lt-roll .lt-roll-mark {
+    width: var(--lt-roll-mark, 20px);
+    height: var(--lt-roll-mark, 20px);
+}
+
+.lt-roll .lt-roll-label {
+    font-size: 13.5px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+    transition: color 0.3s ease;
+}
+
+.lt-roll[data-roomy] .lt-roll-label,
+.lt-roll .lt-roll-root[data-roomy] .lt-roll-label {
+    font-size: 14.5px;
+}
+
+/* A step that was undone reads as history: quieter ink */
+.lt-roll .lt-roll-row[data-state="undone"] .lt-roll-label {
+    color: var(--ss-text);
+}
+
+/* The failed step's label takes the danger ink */
+.lt-roll .lt-roll-row[data-state="failed"] .lt-roll-label {
+    color: var(--ss-danger-text);
+}
+
+.lt-roll .lt-roll-disc {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    flex: none;
+}
+
+.lt-roll .lt-roll-disc--fail {
+    background: var(--ss-danger);
+    color: #fff;
+}
+
+.lt-roll .lt-roll-disc--undo {
+    background: var(--ss-ink-4);
+    color: var(--ss-text-strong);
+}
+
+/* The chain between the marks reads as a quiet line, not the accent */
+.lt-roll .lt-roll-link .ss-connector__line {
+    stroke: var(--ss-icon-faint);
+    stroke-width: 1.5;
+}
+
+/* The undo rail: one path, drawn on with its dash offset */
+.lt-roll .lt-roll-undo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.lt-roll .lt-roll-undo__line {
+    fill: none;
+    stroke: var(--ss-accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition: stroke-dashoffset 1.05s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.25s ease;
+}
+
+.lt-roll .lt-roll-undo__head {
+    fill: none;
+    stroke: var(--ss-accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.lt-roll .lt-roll-undo[data-on] .lt-roll-undo__line {
+    stroke-dashoffset: 0;
+    opacity: 1;
+}
+
+.lt-roll .lt-roll-undo[data-on] .lt-roll-undo__head {
+    opacity: 1;
+    transition-delay: 0.95s;
+}
+
+.lt-roll .lt-roll-undo:not([data-on]) .lt-roll-undo__line {
+    transition: opacity 0.25s ease, stroke-dashoffset 0s 0.25s;
+}
+
+/* The closing pill arrives whole from just above */
+.lt-roll .lt-roll-pill {
+    display: flex;
+    /* its own layer for good, so the text never hops as the transform settles */
+    will-change: transform;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.lt-roll .lt-roll-pill[data-on] {
+    opacity: 1;
+    transform: none;
+}

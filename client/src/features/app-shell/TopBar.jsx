@@ -2,6 +2,7 @@ import { Menu, Search } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { RoleBadge } from "@/components/StatusBadge.jsx";
+import { ThemeToggle } from "@/components/theme/ThemeToggle.jsx";
 import { openCommand } from "@/store/uiSlice.js";
 import { useSession } from "@/features/auth/useSession.js";
 import { UserMenu } from "./UserMenu.jsx";
@@ -40,6 +41,7 @@ export function TopBar({ onOpenNav }) {
             <div className="flex shrink-0 items-center gap-2">
                 {role ? <RoleBadge role={role} className="hidden sm:inline-flex md:hidden" /> : null}
                 <ViewAsMenu />
+                <ThemeToggle />
                 <UserMenu />
             </div>
         </header>

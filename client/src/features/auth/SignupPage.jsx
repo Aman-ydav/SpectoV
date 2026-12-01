@@ -38,7 +38,11 @@ export default function SignupPage() {
         setServerErrors((s) => ({ ...s, [field]: "" }));
         setFormError("");
     };
-    const blur = (field) => () => setTouched((t) => ({ ...t, [field]: true }));
+    // Leaving an EMPTY field isn't an error yet; "required" shows after a submit attempt,
+    // format errors show once something was typed.
+    const blur = (field) => () => {
+        if (values[field] !== "" && values[field] !== false) setTouched((t) => ({ ...t, [field]: true }));
+    };
 
     async function onSubmit(e) {
         e.preventDefault();

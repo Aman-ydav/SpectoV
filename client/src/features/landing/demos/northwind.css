@@ -1,0 +1,40 @@
+/* Shared look of the fictional "Northwind Pay" app inside the landing demos. */
+.lp-nw {
+    .lp-nw-nav {
+        display: grid;
+        gap: 2px;
+        padding: 0 8px;
+        align-content: start;
+    }
+    .lp-nw-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ss-text-strong);
+    }
+    /* Explicit icon inks so they read in both themes (the row lead would otherwise inherit a dark ink) */
+    .lp-nw-nav .ss-icon {
+        color: var(--ss-text);
+    }
+    .lp-nw-nav .ss-row[data-selected] .ss-icon,
+    .lp-nw-ico[data-on] .ss-icon {
+        color: var(--ss-text-strong);
+    }
+    .lp-nw-nav[data-narrow] {
+        padding: 0;
+        justify-items: center;
+        gap: 4px;
+    }
+    .lp-nw-ico {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: var(--ss-radius-md);
+        color: var(--ss-text);
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+    .lp-nw-ico[data-on] {
+        background: var(--ss-ink-1);
+        color: var(--ss-text-strong);
+    }
+}

@@ -1,5 +1,6 @@
 import rateLimit from "express-rate-limit";
 import { ApiError } from "../utils/apiError.js";
+import { env } from "../config/env.js";
 
 const make = ({ windowMs, limit, message }) =>
     rateLimit({
@@ -7,6 +8,7 @@ const make = ({ windowMs, limit, message }) =>
         limit,
         standardHeaders: "draft-8",
         legacyHeaders: false,
+        skip: () => env.NODE_ENV === "test", // automated tests make many calls from one IP
         handler: (_req, _res, next) => next(new ApiError(429, message)),
     });
 

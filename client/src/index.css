@@ -31,6 +31,11 @@
     --success: #12a15f;
     --warning: #f79009;
     --info: #2e6fe0;
+    /* Darker variants for small status TEXT (AA contrast on light surfaces) */
+    --success-ink: #0b7a47;
+    --warning-ink: #9a5a00;
+    --danger-ink: #b42318;
+    --info-ink: #1f55b3;
 
     --ease-out-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
@@ -54,6 +59,11 @@
     --border: #262624;
     --input: #262624;
     --ring: #f26b1d;
+
+    --success-ink: #4ade9c;
+    --warning-ink: #fbbf4a;
+    --danger-ink: #fda29b;
+    --info-ink: #84adff;
 }
 
 @theme inline {
@@ -83,6 +93,10 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-info: var(--info);
+    --color-success-ink: var(--success-ink);
+    --color-warning-ink: var(--warning-ink);
+    --color-danger-ink: var(--danger-ink);
+    --color-info-ink: var(--info-ink);
 
     --radius-sm: calc(var(--radius) - 6px);
     --radius-md: calc(var(--radius) - 4px);

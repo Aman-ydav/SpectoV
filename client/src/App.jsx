@@ -1,13 +1,45 @@
+import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
-import Landing from "@/pages/Landing.jsx";
+import { FullPageLoader } from "@/components/FullPageLoader.jsx";
+import { Toaster } from "@/components/ui/sonner";
+import { PublicOnly, RequireAuth } from "@/features/auth/guards.jsx";
+import LoginPage from "@/features/auth/LoginPage.jsx";
+import SignupPage from "@/features/auth/SignupPage.jsx";
+import { ServerGate } from "@/features/system/ServerGate.jsx";
 import NotFound from "@/pages/NotFound.jsx";
 
-// Routes are added per milestone: /login, /signup, /privacy, /terms (M1), /app/* (M1-M3)
+// Code-split by area: the landing page (heavy Stageshow demos), legal pages and the signed-in
+// app are separate chunks, so login/signup stay small and fast.
+const AppArea = lazy(() => import("@/features/app-shell/AppArea.jsx"));
+const Landing = lazy(() => import("@/pages/Landing.jsx"));
+const PrivacyPage = lazy(() => import("@/features/legal/PrivacyPage.jsx"));
+const TermsPage = lazy(() => import("@/features/legal/TermsPage.jsx"));
+const SecurityPage = lazy(() => import("@/features/legal/SecurityPage.jsx"));
+
 export default function App() {
     return (
-        <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<FullPageLoader />}>
+            <Routes>
+                {/* Public, no API needed */}
+                <Route path="/" element={<Landing />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/security" element={<SecurityPage />} />
+
+                {/* Need the API: wait for the server to be awake first */}
+                <Route element={<ServerGate />}>
+                    <Route element={<PublicOnly />}>
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/signup" element={<SignupPage />} />
+                    </Route>
+                    <Route element={<RequireAuth />}>
+                        <Route path="/app/*" element={<AppArea />} />
+                    </Route>
+                </Route>
+
+                <Route path="*" element={<NotFound />} />
+            </Routes>
+            <Toaster position="bottom-right" />
+        </Suspense>
     );
 }

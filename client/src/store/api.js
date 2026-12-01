@@ -1,14 +1,16 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+﻿import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 /**
- * One API layer for the whole client (RTK Query).
+ * One API layer for the whole client (RTK Query). Contract: docs/10-M1-CONTRACT.md.
  *
- * - Requests go to /api/v1 on the SAME origin (Vite proxy in dev, Vercel rewrite in prod),
- *   so the httpOnly auth cookies are first-party and `credentials: "include"` carries them.
+ * - Requests go to /api/v1 on the SAME origin (Vite proxy in dev, Vercel rewrite in prod), so the
+ *   httpOnly auth cookies are first-party and `credentials: "include"` carries them.
  * - No token is ever read, stored or sent by JavaScript. The browser handles cookies.
  * - Success bodies are unwrapped from the server's ApiResponse ({ data }).
- * - Every failure is normalised to { status, message, errors, requestId }, so UI code
- *   never has to guess the error shape. (M1 adds a one-time silent refresh on 401.)
+ * - Every failure is normalised to { status, message, errors, requestId }.
+ * - A 401 triggers ONE silent POST /auth/refresh (single-flight: concurrent 401s share it),
+ *   then the original request is retried once. If refresh fails we do not loop: the session is
+ *   treated as signed out (the `me` query stays 401 and RequireAuth redirects to /login).
  */
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: "/api/v1",
@@ -19,11 +21,38 @@ const rawBaseQuery = fetchBaseQuery({
     },
 });
 
+// These endpoints answer 401 for reasons refreshing cannot fix (wrong password, no session yet).
+const NO_REFRESH = new Set(["/auth/login", "/auth/signup", "/auth/google", "/auth/refresh"]);
+const urlOf = (args) => (typeof args === "string" ? args : args.url);
+
+let refreshInFlight = null;
+function refreshSession(api, extraOptions) {
+    if (!refreshInFlight) {
+        refreshInFlight = rawBaseQuery({ url: "/auth/refresh", method: "POST" }, api, extraOptions)
+            .then((r) => !r.error)
+            .catch(() => false)
+            .finally(() => {
+                refreshInFlight = null;
+            });
+    }
+    return refreshInFlight;
+}
+
 const baseQuery = async (args, api, extraOptions) => {
-    const result = await rawBaseQuery(args, api, extraOptions);
+    let result = await rawBaseQuery(args, api, extraOptions);
+
+    if (result.error?.status === 401 && !NO_REFRESH.has(urlOf(args))) {
+        const refreshed = await refreshSession(api, extraOptions);
+        if (refreshed) {
+            result = await rawBaseQuery(args, api, extraOptions);
+        } else if (urlOf(args) !== "/auth/me") {
+            // Session is gone mid-use: clear cached data; `me` refetches, gets 401, and the guard signs us out.
+            api.dispatch(apiSlice.util.resetApiState());
+        }
+    }
 
     if (result.error) {
-        const body = typeof result.error.data === "object" ? result.error.data : null;
+        const body = typeof result.error.data === "object" && result.error.data ? result.error.data : null;
         return {
             error: {
                 status: result.error.status,
@@ -36,13 +65,150 @@ const baseQuery = async (args, api, extraOptions) => {
     return { data: result.data?.data ?? result.data };
 };
 
-export const api = createApi({
+// RTK Query also fires invalidatesTags when a mutation FAILS. That made a wrong password refetch `me` and remount the form,
+// so every invalidation goes through this helper and only runs on success.
+const onSuccess = (tags) => (_result, error) => (error ? [] : tags);
+
+const ALL_DATA_TAGS = ["Payments", "Customers", "Reports", "Approvals", "Overview", "Members"];
+
+const apiSlice = createApi({
     reducerPath: "api",
     baseQuery,
-    tagTypes: ["Me", "Payments", "Customers", "Reports", "Approvals", "Audit", "Run"],
+    tagTypes: ["Me", ...ALL_DATA_TAGS, "Audit", "Run"],
     endpoints: (builder) => ({
+        // â”€â”€ health (no auth)
         getHealth: builder.query({ query: () => "/health" }),
+
+        // â”€â”€ auth
+        getMe: builder.query({ query: () => "/auth/me", providesTags: ["Me"] }),
+        signup: builder.mutation({
+            query: (body) => ({ url: "/auth/signup", method: "POST", body }),
+            invalidatesTags: onSuccess(["Me"]),
+        }),
+        login: builder.mutation({
+            query: (body) => ({ url: "/auth/login", method: "POST", body }),
+            invalidatesTags: onSuccess(["Me"]),
+        }),
+        googleSignIn: builder.mutation({
+            query: (credential) => ({ url: "/auth/google", method: "POST", body: { credential } }),
+            invalidatesTags: onSuccess(["Me"]),
+        }),
+        logout: builder.mutation({
+            query: () => ({ url: "/auth/logout", method: "POST" }),
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                } finally {
+                    dispatch(apiSlice.util.resetApiState());
+                }
+            },
+        }),
+        logoutAll: builder.mutation({
+            query: () => ({ url: "/auth/logout-all", method: "POST" }),
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                } finally {
+                    dispatch(apiSlice.util.resetApiState());
+                }
+            },
+        }),
+        deleteAccount: builder.mutation({
+            query: (body) => ({ url: "/auth/me", method: "DELETE", body }),
+            async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                    dispatch(apiSlice.util.resetApiState());
+                } catch {
+                    /* the dialog shows the error */
+                }
+            },
+        }),
+
+        // â”€â”€ workspace
+        getMembers: builder.query({ query: () => "/workspaces/current/members", providesTags: ["Members"] }),
+        updateMemberRole: builder.mutation({
+            query: ({ userId, role }) => ({ url: `/workspaces/current/members/${userId}`, method: "PATCH", body: { role } }),
+            invalidatesTags: onSuccess(["Members", "Me"]),
+        }),
+        viewAs: builder.mutation({
+            query: (role) => ({ url: "/workspaces/current/view-as", method: "POST", body: { role } }),
+            // Permissions change, so everything role-dependent is refetched.
+            invalidatesTags: onSuccess(["Me", ...ALL_DATA_TAGS]),
+        }),
+        setChaos: builder.mutation({
+            query: (enabled) => ({ url: "/workspaces/current/chaos", method: "PATCH", body: { enabled } }),
+            invalidatesTags: onSuccess(["Me"]),
+        }),
+
+        // â”€â”€ data
+        getOverview: builder.query({ query: () => "/overview", providesTags: ["Overview"] }),
+        getPayments: builder.query({
+            query: (params) => ({ url: "/payments", params }),
+            providesTags: ["Payments"],
+        }),
+        getPayment: builder.query({
+            query: (id) => `/payments/${id}`,
+            providesTags: (_r, _e, id) => [{ type: "Payments", id }],
+        }),
+        addPaymentNote: builder.mutation({
+            query: ({ id, text }) => ({ url: `/payments/${id}/notes`, method: "POST", body: { text } }),
+            invalidatesTags: (_r, error, { id }) => (error ? [] : [{ type: "Payments", id }]),
+        }),
+        getCustomers: builder.query({
+            query: (params) => ({ url: "/customers", params }),
+            providesTags: ["Customers"],
+        }),
+        getCustomer: builder.query({
+            query: (id) => `/customers/${id}`,
+            providesTags: (_r, _e, id) => [{ type: "Customers", id }],
+        }),
+        getReports: builder.query({
+            query: (params) => ({ url: "/reports", params }),
+            providesTags: ["Reports"],
+        }),
+        createReport: builder.mutation({
+            query: (body) => ({ url: "/reports", method: "POST", body }),
+            invalidatesTags: onSuccess(["Reports"]),
+        }),
+        getApprovals: builder.query({
+            query: (params) => ({ url: "/approvals", params }),
+            providesTags: ["Approvals"],
+        }),
+        decideApproval: builder.mutation({
+            query: ({ id, decision, reason }) => ({ url: `/approvals/${id}/decide`, method: "POST", body: { decision, reason } }),
+            invalidatesTags: onSuccess(["Approvals", "Overview", "Payments"]),
+        }),
     }),
 });
 
-export const { useGetHealthQuery } = api;
+export const api = apiSlice;
+
+// Plain links for file downloads: same-origin GETs, the browser attaches the cookies.
+export const exportMyDataUrl = "/api/v1/auth/me/export";
+export const reportDownloadUrl = (id) => `/api/v1/reports/${id}/download`;
+
+export const {
+    useGetHealthQuery,
+    useGetMeQuery,
+    useSignupMutation,
+    useLoginMutation,
+    useGoogleSignInMutation,
+    useLogoutMutation,
+    useLogoutAllMutation,
+    useDeleteAccountMutation,
+    useGetMembersQuery,
+    useUpdateMemberRoleMutation,
+    useViewAsMutation,
+    useSetChaosMutation,
+    useGetOverviewQuery,
+    useGetPaymentsQuery,
+    useGetPaymentQuery,
+    useAddPaymentNoteMutation,
+    useGetCustomersQuery,
+    useGetCustomerQuery,
+    useGetReportsQuery,
+    useCreateReportMutation,
+    useGetApprovalsQuery,
+    useDecideApprovalMutation,
+} = apiSlice;

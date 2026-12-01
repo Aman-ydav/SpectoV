@@ -36,7 +36,21 @@ export const objectIdSchema = z
     .string({ error: "Id is required" })
     .refine((v) => mongoose.isValidObjectId(v), "Invalid id");
 
-export const paginationSchema = z.object({
-    page: z.coerce.number().int().min(1).default(1),
+// "?status=" (empty string) from a cleared filter behaves like the param being absent
+export const optionalQuery = (schema) => z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+
+export const paginationShape = {
+    page: z.coerce.number().int().min(1).max(10_000).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
-});
+};
+export const paginationSchema = z.object(paginationShape);
+
+// Calendar day "YYYY-MM-DD" (interpreted in the workspace timezone), must be a real date
+export const ymdSchema = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the format YYYY-MM-DD")
+    .refine((s) => {
+        const [y, m, d] = s.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+    }, "That date doesn't exist");

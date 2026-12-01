@@ -1,5 +1,10 @@
+import { Link } from "react-router-dom";
 import { Field, Stage, Text, Window } from "@/stageshow";
+import { Button } from "@/components/ui/button";
+import { PublicFooter } from "@/components/PublicFooter.jsx";
+import { Wordmark } from "@/components/Wordmark.jsx";
 import { brand } from "@/config/brand.js";
+import { usePageTitle } from "@/lib/usePageTitle.js";
 import { useGetHealthQuery } from "@/store/api.js";
 
 // Placeholder landing: proves tokens, store, API proxy and the vendored Stageshow kit all work.
@@ -27,36 +32,45 @@ function ApiStatus() {
 }
 
 export default function Landing() {
+    usePageTitle("");
     return (
-        <main className="mx-auto grid min-h-screen max-w-5xl content-center gap-10 px-6 py-16">
-            <header className="flex items-center justify-between">
-                <span className="text-xl font-semibold tracking-tight">
-                    {brand.wordmark}
-                    <span className="text-brand">.</span>
-                </span>
-                <ApiStatus />
-            </header>
+        <div className="grid min-h-screen grid-rows-[1fr_auto]">
+            <main className="mx-auto grid w-full max-w-5xl content-center gap-10 px-6 py-16">
+                <header className="flex items-center justify-between gap-3">
+                    <Wordmark to={null} />
+                    <div className="flex items-center gap-2">
+                        <ApiStatus />
+                        <Button asChild variant="ghost" size="sm">
+                            <Link to="/login">Sign in</Link>
+                        </Button>
+                        <Button asChild size="sm">
+                            <Link to="/signup">Get started</Link>
+                        </Button>
+                    </div>
+                </header>
 
-            <section className="grid items-center gap-10 md:grid-cols-2">
-                <div className="grid gap-5">
-                    <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight">{brand.tagline}</h1>
-                    <p className="max-w-md text-lg text-muted-foreground">{brand.description}</p>
-                    <p className="font-mono text-xs text-muted-foreground">Foundation build: product pages arrive milestone by milestone.</p>
-                </div>
+                <section className="grid items-center gap-10 md:grid-cols-2">
+                    <div className="grid gap-5">
+                        <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight">{brand.tagline}</h1>
+                        <p className="max-w-md text-lg text-muted-foreground">{brand.description}</p>
+                        <p className="font-mono text-xs text-muted-foreground">Foundation build: product pages arrive milestone by milestone.</p>
+                    </div>
 
-                <div className="overflow-hidden rounded-2xl border border-border">
-                    <Stage width={520} height={300} initial={initial} poster={poster} script={script} play="loop">
-                        {(s) => (
-                            <Window url="app.dwim.dev">
-                                <div style={{ padding: 20, display: "grid", gap: 12 }}>
-                                    <Text>What do you want to do?</Text>
-                                    <Field label="Intent" value={s.q} focused />
-                                </div>
-                            </Window>
-                        )}
-                    </Stage>
-                </div>
-            </section>
-        </main>
+                    <div className="overflow-hidden rounded-2xl border border-border">
+                        <Stage width={520} height={300} initial={initial} poster={poster} script={script} play="loop">
+                            {(s) => (
+                                <Window url="app.dwim.dev">
+                                    <div style={{ padding: 20, display: "grid", gap: 12 }}>
+                                        <Text>What do you want to do?</Text>
+                                        <Field label="Intent" value={s.q} focused />
+                                    </div>
+                                </Window>
+                            )}
+                        </Stage>
+                    </div>
+                </section>
+            </main>
+            <PublicFooter />
+        </div>
     );
 }

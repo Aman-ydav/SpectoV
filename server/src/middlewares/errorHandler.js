@@ -15,10 +15,15 @@ function normalizeError(err) {
 
     // Zod: request validation (see middlewares/validate.js)
     if (err instanceof ZodError) {
-        const errors = err.issues.map((i) => ({
-            field: i.path.join(".") || "body",
-            message: i.message,
-        }));
+        // One message per field (the first rule that failed): forms show a single clear error
+        const seen = new Set();
+        const errors = [];
+        for (const i of err.issues) {
+            const field = i.path.join(".") || "body";
+            if (seen.has(field)) continue;
+            seen.add(field);
+            errors.push({ field, message: i.message });
+        }
         return new ApiError(422, errors[0]?.message ?? "Validation failed", errors);
     }
 

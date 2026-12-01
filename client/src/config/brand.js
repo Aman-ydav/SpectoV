@@ -6,4 +6,8 @@ export const brand = {
     tagline: "Do what I mean. Safely.",
     description:
         "Say what you need. Dwim plans the steps, checks you're allowed, does them on the real app, proves each one worked, and keeps the receipt.",
+    // PLACEHOLDER: replace with the real support / grievance address before launch.
+    contactEmail: "contact@dwim.example",
+    legalVersion: "1.0",
+    legalEffective: "1 December 2026",
 };

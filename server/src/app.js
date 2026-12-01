@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
 import { requestId } from "./middlewares/requestId.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
+import { csrfGuard } from "./middlewares/csrfGuard.js";
 import { notFound, errorHandler } from "./middlewares/errorHandler.js";
 import apiRoutes from "./routes/index.js";
 
@@ -42,7 +43,7 @@ app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: false, limit: "32kb" }));
 app.use(cookieParser());
 
-app.use("/api/v1", apiLimiter, apiRoutes);
+app.use("/api/v1", apiLimiter, csrfGuard, apiRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

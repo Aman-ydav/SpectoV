@@ -5,6 +5,7 @@ const uiSlice = createSlice({
     name: "ui",
     initialState: {
         commandOpen: false, // the intent bar (Ctrl/Cmd+K)
+        railCollapsed: false, // desktop side rail: icons only
     },
     reducers: {
         openCommand: (state) => {
@@ -16,8 +17,11 @@ const uiSlice = createSlice({
         toggleCommand: (state) => {
             state.commandOpen = !state.commandOpen;
         },
+        toggleRail: (state) => {
+            state.railCollapsed = !state.railCollapsed;
+        },
     },
 });
 
-export const { openCommand, closeCommand, toggleCommand } = uiSlice.actions;
+export const { openCommand, closeCommand, toggleCommand, toggleRail } = uiSlice.actions;
 export default uiSlice.reducer;

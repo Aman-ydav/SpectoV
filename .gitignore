@@ -1,0 +1,34 @@
+# ── Secrets ──────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Dependencies & build output ──────────────────────────
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# ── Local-only: planning docs + AI-agent environment ─────
+# Never pushed. docs/ holds research, plans, explainers, video script.
+docs/
+CLAUDE.md
+AGENTS.md
+.claude/
+.agents/
+skills-lock.json
+
+# ── OS / editor / logs ───────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# ── Uploads / temp ───────────────────────────────────────
+server/tmp/
+server/uploads/
+*.tmp

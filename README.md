@@ -4,7 +4,7 @@
 
 Say what you need. Dwim plans the steps, checks you're allowed, does them on the real app, proves each one worked, and keeps the receipt.
 
-<!-- TODO: add the live demo link here after deploying: **Try it:** https://your-app.vercel.app -->
+**Live demo: [dwim.vercel.app](https://dwim.vercel.app/)** (the free API tier sleeps when idle, so the first load can take up to a minute)
 
 ![Dwim landing page](assets/screenshots/landing-hero.png)
 
@@ -112,7 +112,7 @@ Sign up, and you get your own demo workspace ("Northwind Pay") with sample custo
 - `Refund Karan's ₹9,200 payment and Neha's ₹1,850 one` (use **View as → Support**: one step needs an admin's approval)
 - Turn on **Settings → Chaos**, then `Refund Kavya's ₹1,250 payment, add a note and notify the customer` and watch it roll back.
 
-Optional keys in `server/.env`: `GOOGLE_CLIENT_ID` (and `VITE_GOOGLE_CLIENT_ID` in `client/.env.local`) for Google sign-in; `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` with their `*_MODEL` ids for the AI planner. Without them everything still runs on the built-in parser.
+Optional keys in `server/.env`: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` for profile photos (signed direct upload, 2 MB, jpg/png/webp); `GOOGLE_CLIENT_ID` (and `VITE_GOOGLE_CLIENT_ID` in `client/.env.local`) for Google sign-in; `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` with their `*_MODEL` ids for the AI planner. Without them everything still runs on the built-in parser.
 
 ```bash
 cd server && npm test        # integration tests against an in-memory MongoDB

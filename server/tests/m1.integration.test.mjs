@@ -9,6 +9,8 @@ process.env.NODE_ENV = "test";
 process.env.ACCESS_TOKEN_SECRET = "a".repeat(48);
 process.env.REFRESH_TOKEN_SECRET = "b".repeat(48);
 process.env.CLIENT_URL = "http://localhost:5173";
+// This suite checks the "Google not configured" path, so it must not pick up a real client id from server/.env
+process.env.GOOGLE_CLIENT_ID = "";
 
 let mongod, server, base, mongoose, RefreshToken, Payment, Workspace;
 

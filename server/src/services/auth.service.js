@@ -6,6 +6,7 @@ import { User } from "../models/user.model.js";
 import { Membership } from "../models/membership.model.js";
 import { Workspace } from "../models/workspace.model.js";
 import { Report } from "../models/report.model.js";
+import { IntentRun } from "../models/intentRun.model.js";
 import { RefreshToken } from "../models/refreshToken.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { assertEmailDeliverable } from "../utils/emailCheck.js";
@@ -138,12 +139,14 @@ export async function exportUserData(user) {
     const memberships = await Membership.find({ userId: user._id }).lean();
     const workspaces = await Workspace.find({ _id: { $in: memberships.map((m) => m.workspaceId) } }).lean();
     const reports = await Report.find({ workspaceId: { $in: workspaces.map((w) => w._id) } }).select("title type from to rowCount createdAt").lean();
+    const intents = await IntentRun.find({ userId: user._id }).select("text summary status provider createdAt").sort({ createdAt: -1 }).limit(500).lean();
     return {
         exportedAt: new Date().toISOString(),
         user: { ...user.toPublic(), consent: user.consent, lastLoginAt: user.lastLoginAt },
         workspaces: workspaces.map((w) => ({ id: w._id, name: w.name, timezone: w.timezone, isDemo: w.isDemo })),
         memberships: memberships.map((m) => ({ workspaceId: m.workspaceId, role: m.role })),
         reports,
+        intents: intents.map((r) => ({ text: r.text, summary: r.summary, status: r.status, provider: r.provider, createdAt: r.createdAt })),
         note: "Demo payment and customer records are fictional sample data and are not personal data.",
     };
 }

@@ -77,7 +77,7 @@ function NoteForm({ paymentId }) {
 function SheetBody({ payment, tz }) {
     const { can } = useSession();
     return (
-        <div className="grid gap-5 px-4 pb-6">
+        <div className="grid gap-5 px-4 pb-6" data-intent-sheet={payment.id}>
             <div className="grid gap-1">
                 <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(payment.amountPaise)}</p>
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -93,8 +93,12 @@ function SheetBody({ payment, tz }) {
             <Tabs defaultValue="overview">
                 <TabsList className="w-full">
                     <TabsTrigger value="overview">Overview</TabsTrigger>
-                    <TabsTrigger value="logs">Logs</TabsTrigger>
-                    <TabsTrigger value="notes">Notes{payment.notes?.length ? ` (${payment.notes.length})` : ""}</TabsTrigger>
+                    <TabsTrigger value="logs" data-intent-target="payments-sheet-logs">
+                        Logs
+                    </TabsTrigger>
+                    <TabsTrigger value="notes" data-intent-target="payments-sheet-notes">
+                        Notes{payment.notes?.length ? ` (${payment.notes.length})` : ""}
+                    </TabsTrigger>
                     <TabsTrigger value="refunds">Refunds</TabsTrigger>
                 </TabsList>
 

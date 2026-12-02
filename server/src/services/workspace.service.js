@@ -6,6 +6,8 @@ import { Payment } from "../models/payment.model.js";
 import { Refund } from "../models/refund.model.js";
 import { Approval } from "../models/approval.model.js";
 import { Report } from "../models/report.model.js";
+import { IntentRun } from "../models/intentRun.model.js";
+import { AuditEvent } from "../models/auditEvent.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { seedWorkspace } from "./seed.service.js";
 import { REFUND_WITHOUT_APPROVAL_PAISE, ROLE_PERMISSIONS } from "../constants.js";
@@ -33,6 +35,8 @@ export async function eraseWorkspace(workspaceId) {
         Refund.deleteMany({ workspaceId }),
         Approval.deleteMany({ workspaceId }),
         Report.deleteMany({ workspaceId }),
+        IntentRun.deleteMany({ workspaceId }),
+        AuditEvent.deleteMany({ workspaceId }),
         Membership.deleteMany({ workspaceId }),
     ]);
     await Workspace.deleteOne({ _id: workspaceId });

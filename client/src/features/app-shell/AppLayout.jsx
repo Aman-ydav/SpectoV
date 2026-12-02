@@ -1,22 +1,36 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Outlet } from "react-router-dom";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Wordmark } from "@/components/Wordmark.jsx";
+import { brand } from "@/config/brand.js";
 import { cn } from "@/lib/utils";
-import { toggleRail } from "@/store/uiSlice.js";
-import { CommandStub } from "@/features/intent/CommandStub.jsx";
+import { IntentBar } from "@/features/intent/IntentBar.jsx";
 import { RailNav } from "./RailNav.jsx";
 import { TopBar } from "./TopBar.jsx";
+import { useRail } from "./useRail.js";
+
+const isTyping = (el) => el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
 
 /** The signed-in shell: collapsible rail (desktop), sheet navigation (mobile), top bar, page outlet. */
 export default function AppLayout() {
-    const dispatch = useDispatch();
-    const collapsed = useSelector((s) => s.ui.railCollapsed);
+    const { collapsed, toggle } = useRail();
     const [mobileNav, setMobileNav] = useState(false);
+
+    // "[" collapses / expands the rail (not while typing, not with a modifier key)
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+            e.preventDefault();
+            toggle();
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [toggle]);
+
+    const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
     return (
         <TooltipProvider delayDuration={150}>
@@ -29,28 +43,42 @@ export default function AppLayout() {
 
             <div className="flex min-h-screen bg-background">
                 <aside
+                    id="app-rail"
+                    data-collapsed={collapsed || undefined}
                     className={cn(
-                        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card px-3 py-4 transition-[width] duration-300 ease-out md:flex",
+                        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-border bg-card px-3 py-4 transition-[width] duration-300 ease-out md:flex",
                         collapsed ? "w-[68px]" : "w-60"
                     )}
                 >
-                    <div className={cn("mb-6 flex h-8 items-center px-2", collapsed ? "justify-center" : "justify-between")}>
-                        {collapsed ? <Wordmark to="/app" className="text-lg" /> : <Wordmark to="/app" />}
+                    <div className={cn("mb-6 flex items-center", collapsed ? "flex-col gap-2" : "h-9 justify-between pl-2")}>
+                        {collapsed ? (
+                            <Link to="/app" aria-label={`${brand.name} home`} className="rounded-md text-lg font-semibold tracking-tight">
+                                {brand.wordmark.charAt(0)}
+                                <span className="text-brand">.</span>
+                            </Link>
+                        ) : (
+                            <Wordmark to="/app" />
+                        )}
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-9 text-muted-foreground transition-transform duration-200 hover:text-foreground active:scale-95"
+                                    onClick={toggle}
+                                    aria-label={label}
+                                    aria-expanded={!collapsed}
+                                    aria-controls="app-rail"
+                                >
+                                    {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="right">
+                                {label} <kbd className="ml-1 rounded border border-border px-1 font-mono text-[11px]">[</kbd>
+                            </TooltipContent>
+                        </Tooltip>
                     </div>
                     <RailNav collapsed={collapsed} />
-                    <div className="mt-auto">
-                        <Button
-                            variant="ghost"
-                            size={collapsed ? "icon" : "sm"}
-                            className={cn("text-muted-foreground", collapsed ? "mx-auto" : "w-full justify-start")}
-                            onClick={() => dispatch(toggleRail())}
-                            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-                            aria-pressed={collapsed}
-                        >
-                            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-                            {collapsed ? null : "Collapse"}
-                        </Button>
-                    </div>
                 </aside>
 
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -73,7 +101,7 @@ export default function AppLayout() {
                 </SheetContent>
             </Sheet>
 
-            <CommandStub />
+            <IntentBar />
         </TooltipProvider>
     );
 }

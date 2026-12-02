@@ -5,14 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#faf9f7" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
-      /* Set the theme before first paint (no white flash in dark mode). Reads the dwim_theme cookie. */
+      /* Set the theme before first paint (no white flash in dark mode). Reads the dwim_theme cookie.
+         Light is the default; the OS setting is ignored, and any other cookie value counts as light. */
       (function () {
         try {
-          var m = document.cookie.match(/(?:^|; )dwim_theme=(light|dark|system)/);
-          var p = m ? m[1] : "system";
-          var dark = p === "dark" || (p === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var m = document.cookie.match(/(?:^|; )dwim_theme=(light|dark)(?:;|$)/);
+          var dark = !!m && m[1] === "dark";
           var r = document.documentElement;
           if (dark) r.classList.add("dark");
           r.style.colorScheme = dark ? "dark" : "light";

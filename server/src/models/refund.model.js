@@ -10,6 +10,9 @@ const refundSchema = new mongoose.Schema(
         requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
         // A repeated request with the same key returns the first result: no double refunds
         idempotencyKey: { type: String, default: undefined },
+        // What the payment looked like before this refund, so the intent engine can undo it exactly
+        prevStatus: { type: String, default: null },
+        prevRefundedPaise: { type: Number, default: null },
     },
     { timestamps: true }
 );

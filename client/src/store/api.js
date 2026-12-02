@@ -179,6 +179,51 @@ const apiSlice = createApi({
             query: ({ id, decision, reason }) => ({ url: `/approvals/${id}/decide`, method: "POST", body: { decision, reason } }),
             invalidatesTags: onSuccess(["Approvals", "Overview", "Payments"]),
         }),
+
+        // intent engine (docs/12-M2-CONTRACT.md). The run itself lives in the intent slice; these are the calls.
+        // No tag invalidation here: the runner refreshes data lists itself after a step that wrote something.
+        planIntent: builder.mutation({
+            query: (body) => ({ url: "/intents/plan", method: "POST", body }),
+        }),
+        clarifyIntent: builder.mutation({
+            query: ({ id, stepIndex, choiceId }) => ({ url: `/intents/${id}/clarify`, method: "POST", body: { stepIndex, choiceId } }),
+        }),
+        runIntent: builder.mutation({
+            query: ({ id, mode }) => ({ url: `/intents/${id}/run`, method: "POST", body: { mode } }),
+        }),
+        advanceIntent: builder.mutation({
+            query: (id) => ({ url: `/intents/${id}/advance`, method: "POST" }),
+        }),
+        reportIntentStep: builder.mutation({
+            query: ({ id, n, ok, observed, error }) => ({ url: `/intents/${id}/steps/${n}/report`, method: "POST", body: { ok, observed, error } }),
+        }),
+        cancelIntent: builder.mutation({
+            query: (id) => ({ url: `/intents/${id}/cancel`, method: "POST" }),
+        }),
+        getIntent: builder.query({
+            query: (id) => `/intents/${id}`, // { run, receipt:[auditEvent] }
+            providesTags: (_r, _e, id) => [{ type: "Run", id }],
+        }),
+        getIntents: builder.query({
+            query: (params) => ({ url: "/intents", params }),
+            providesTags: ["Run"],
+        }),
+        getActiveIntent: builder.query({
+            query: () => "/intents/active", // { run | null }: drives the resume banner
+            providesTags: [{ type: "Run", id: "ACTIVE" }],
+        }),
+        getIntentProviders: builder.query({
+            query: () => "/intents/providers",
+        }),
+
+        // audit trail (admin)
+        getAudit: builder.query({
+            query: (params) => ({ url: "/audit", params }),
+            providesTags: ["Audit"],
+        }),
+        verifyAudit: builder.query({
+            query: () => "/audit/verify",
+        }),
     }),
 });
 
@@ -187,6 +232,7 @@ export const api = apiSlice;
 // Plain links for file downloads: same-origin GETs, the browser attaches the cookies.
 export const exportMyDataUrl = "/api/v1/auth/me/export";
 export const reportDownloadUrl = (id) => `/api/v1/reports/${id}/download`;
+export const auditExportUrl = "/api/v1/audit/export.csv";
 
 export const {
     useGetHealthQuery,
@@ -211,4 +257,16 @@ export const {
     useCreateReportMutation,
     useGetApprovalsQuery,
     useDecideApprovalMutation,
+    usePlanIntentMutation,
+    useClarifyIntentMutation,
+    useRunIntentMutation,
+    useAdvanceIntentMutation,
+    useReportIntentStepMutation,
+    useCancelIntentMutation,
+    useGetIntentQuery,
+    useGetIntentsQuery,
+    useGetActiveIntentQuery,
+    useGetIntentProvidersQuery,
+    useGetAuditQuery,
+    useVerifyAuditQuery,
 } = apiSlice;

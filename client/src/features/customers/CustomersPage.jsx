@@ -121,7 +121,7 @@ export default function CustomersPage() {
                 <Label htmlFor="cust-q">Search customers</Label>
                 <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <Input id="cust-q" type="search" className="pl-9" placeholder="Name…" value={qInput} onChange={(e) => setQInput(e.target.value)} maxLength={80} />
+                    <Input id="cust-q" data-intent-target="customers-search" type="search" className="pl-9" placeholder="Name…" value={qInput} onChange={(e) => setQInput(e.target.value)} maxLength={80} />
                 </div>
             </div>
 

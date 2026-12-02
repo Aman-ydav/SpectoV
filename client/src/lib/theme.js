@@ -1,16 +1,17 @@
 /**
- * Theme preference: "light" | "dark" | "system".
+ * Theme preference: "light" | "dark". Light is the default; the OS setting is ignored on purpose.
  * Stored in a plain first-party cookie (not localStorage): it is a harmless UI preference, not a
  * credential, and a cookie is readable by the tiny inline script in index.html that sets the
  * theme BEFORE first paint, so dark mode never flashes white.
+ * A legacy value ("system") or anything unrecognised is treated as light.
  */
 export const THEME_COOKIE = "dwim_theme";
-const VALID = ["light", "dark", "system"];
+const VALID = ["light", "dark"];
 
 export function readPreference() {
-    if (typeof document === "undefined") return "system";
-    const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE}=(light|dark|system)`));
-    return match && VALID.includes(match[1]) ? match[1] : "system";
+    if (typeof document === "undefined") return "light";
+    const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)`));
+    return match ? match[1] : "light";
 }
 
 export function writePreference(pref) {
@@ -19,12 +20,7 @@ export function writePreference(pref) {
     document.cookie = `${THEME_COOKIE}=${pref}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
 }
 
-export const systemPrefersDark = () =>
-    typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches;
-
-export const resolveTheme = (pref) => (pref === "system" ? (systemPrefersDark() ? "dark" : "light") : pref);
-
-// Applies the resolved theme to <html>: the .dark class drives every CSS token in index.css
+// Applies the theme to <html>: the .dark class drives every CSS token in index.css
 export function applyTheme(resolved) {
     const root = document.documentElement;
     root.classList.toggle("dark", resolved === "dark");

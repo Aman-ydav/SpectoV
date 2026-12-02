@@ -1,0 +1,46 @@
+/* Overview: chart draw-in and the KPI card art slot. Class prefix ov-. */
+
+/* The line draws itself left to right, the area fades in just behind it */
+@keyframes ov-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes ov-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.ov-line {
+    stroke-dasharray: 1 1;
+    animation: ov-draw 900ms var(--ease-out-soft) both;
+}
+
+.ov-area {
+    animation: ov-fade 700ms ease-out 250ms both;
+}
+
+/* Cards enter one after another */
+@keyframes ov-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.ov-rise {
+    animation: ov-rise 480ms var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}

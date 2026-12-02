@@ -1,5 +1,6 @@
-import { Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useDispatch } from "react-redux";
+import { AskIcon } from "@/components/AskIcon.jsx";
 import { Button } from "@/components/ui/button";
 import { RoleBadge } from "@/components/StatusBadge.jsx";
 import { ThemeToggle } from "@/components/theme/ThemeToggle.jsx";
@@ -28,11 +29,11 @@ export function TopBar({ onOpenNav }) {
             <button
                 type="button"
                 onClick={() => dispatch(openCommand())}
-                className="group mx-auto flex h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm text-muted-foreground transition-[transform,border-color] duration-200 hover:-translate-y-px hover:border-foreground/40"
+                className="group mx-auto flex h-10 min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-full border border-border bg-card pl-2.5 pr-3.5 text-sm text-muted-foreground transition-[transform,border-color] duration-200 hover:-translate-y-px hover:border-foreground/40"
                 aria-label="Open the intent bar: what do you want to do?"
             >
-                <Search className="size-4 shrink-0" aria-hidden="true" />
-                <span className="flex-1 truncate text-left">What do you want to do?</span>
+                <AskIcon size="md" />
+                <span className="flex-1 truncate text-left">Ask Dwim: what do you want to do?</span>
                 <kbd className="hidden rounded-md border border-border bg-secondary px-1.5 py-0.5 font-mono text-[11px] sm:inline">
                     {isMac ? "⌘ K" : "Ctrl K"}
                 </kbd>

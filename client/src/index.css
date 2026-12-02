@@ -139,6 +139,36 @@
     }
 }
 
+/* Theme switch = a circular reveal from the toggle button: ThemeProvider.toggle animates the clip-path of the
+   NEW page. The browser default cross-fade is switched off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Footer wordmark: one huge "Dwim", fluid with the width of its container (cqw), clipped by the
+   bottom edge so about 85% of the letters' height shows. Muted gray from the tokens: readable in
+   both themes without a glow. */
+.giant-wordmark {
+    container-type: inline-size;
+}
+.giant-wordmark__box {
+    font-size: 38.5cqw;
+    height: 0.6em;
+    overflow: hidden;
+}
+.giant-wordmark__text {
+    display: block;
+    margin-top: -0.12em;
+    white-space: nowrap;
+    text-align: center;
+    font-weight: 650;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: color-mix(in srgb, var(--foreground) 14%, var(--background));
+}
+
 /* Respect users who ask for less motion (Stageshow shows each scene's poster frame too) */
 @media (prefers-reduced-motion: reduce) {
     *,

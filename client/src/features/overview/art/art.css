@@ -1,0 +1,268 @@
+/* KPI card corner pictures (112 x 84, drawn 1:1). Everything is nested under .ov-art; class prefixes
+   ov-vol- / ov-rate- / ov-fail- / ov-appr-. One object per picture, bleeding off the card's right/bottom. */
+
+.ov-art .ss-stage {
+    overflow: hidden;
+}
+
+@keyframes ov-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* A small object: opaque surface, hairline, no shadow. Positioned by a transform from its own origin. */
+.ov-art .ov-card {
+    position: absolute;
+    left: 16px;
+    top: 0;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-line);
+    font-family: var(--ss-font);
+    will-change: transform;
+    transition:
+        transform 0.62s cubic-bezier(0.22, 0.8, 0.24, 1),
+        opacity 0.42s ease;
+}
+
+/* ───────────── Volume: payment rows arriving ───────────── */
+.ov-art .ov-vol-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 156px;
+    height: 34px;
+    padding: 0 8px;
+}
+
+.ov-art .ov-vol-amount {
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-strong);
+}
+
+/* the tick sits inside the visible part of the card, 8px clear of the crop */
+/* ───────────── Success rate: one track, one arc ───────────── */
+.ov-art .ov-rate-ring {
+    position: absolute;
+    left: 40px;
+    top: 20px;
+    width: 60px;
+    height: 60px;
+}
+
+.ov-art .ov-rate-ring[data-gone] .ov-rate-arc,
+.ov-art .ov-rate-ring[data-gone] .ov-rate-tick {
+    opacity: 0;
+}
+
+.ov-art .ov-rate-ring svg {
+    display: block;
+}
+
+.ov-art .ov-rate-arc {
+    transition:
+        stroke-dashoffset 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.45s ease;
+}
+
+.ov-art .ov-rate-tick {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--ss-success-text);
+    opacity: 0;
+    transform: scale(0.55);
+    transition:
+        opacity 0.3s ease,
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-art .ov-rate-tick[data-on] {
+    opacity: 1;
+    transform: none;
+}
+
+/* ───────────── Failed today: a payment retried ───────────── */
+.ov-art .ov-fail-card {
+    top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 156px;
+    height: 50px;
+    padding: 0 8px;
+}
+
+.ov-art .ov-fail-tile {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--ss-danger-soft);
+    color: var(--ss-danger-text);
+    transition:
+        background-color 0.28s ease,
+        color 0.28s ease;
+}
+
+.ov-art .ov-fail-card[data-st="retrying"] .ov-fail-tile {
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent-text);
+}
+
+.ov-art .ov-fail-card[data-st="paid"] .ov-fail-tile {
+    background: var(--ss-success-soft);
+    color: var(--ss-success-text);
+}
+
+.ov-art .ov-fail-glyph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.ov-art .ov-fail-card[data-st="failed"] .ov-fail-glyph[data-for="failed"],
+.ov-art .ov-fail-card[data-st="retrying"] .ov-fail-glyph[data-for="retrying"],
+.ov-art .ov-fail-card[data-st="paid"] .ov-fail-glyph[data-for="paid"] {
+    opacity: 1;
+}
+
+.ov-art .ov-fail-card[data-st="retrying"] .ov-fail-spin svg {
+    animation: ov-spin 0.9s linear infinite;
+}
+
+.ov-art .ov-fail-text {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ov-art .ov-fail-amount {
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+}
+
+.ov-art .ov-fail-status {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    color: var(--ss-danger-text);
+    white-space: nowrap;
+    transition: color 0.28s ease;
+}
+
+.ov-art .ov-fail-card[data-st="retrying"] .ov-fail-status {
+    color: var(--ss-accent-text);
+}
+
+.ov-art .ov-fail-card[data-st="paid"] .ov-fail-status {
+    color: var(--ss-success-text);
+}
+
+/* the next row of the list, cut by the card's bottom edge (filler only) */
+.ov-art .ov-fail-rest {
+    position: absolute;
+    left: 16px;
+    top: 76px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 156px;
+    height: 58px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background: var(--ss-surface);
+    box-shadow: 0 0 0 1px var(--ss-line);
+}
+
+/* ───────────── Pending approvals: a deck of requests ───────────── */
+.ov-art .ov-appr-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 156px;
+    height: 44px;
+    padding: 0 8px;
+}
+
+.ov-art .ov-appr-tile {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--ss-warning-soft);
+    color: var(--ss-warning-text);
+    transition:
+        background-color 0.28s ease,
+        color 0.28s ease;
+}
+
+.ov-art .ov-appr-card[data-ok] .ov-appr-tile {
+    background: var(--ss-success-soft);
+    color: var(--ss-success-text);
+}
+
+.ov-art .ov-appr-glyph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.22s ease;
+}
+
+.ov-art .ov-appr-glyph[data-for="ok"] {
+    opacity: 0;
+}
+
+.ov-art .ov-appr-card[data-ok] .ov-appr-glyph[data-for="ok"] {
+    opacity: 1;
+}
+
+.ov-art .ov-appr-card[data-ok] .ov-appr-glyph[data-for="wait"] {
+    opacity: 0;
+}
+
+.ov-art .ov-appr-text {
+    display: grid;
+    gap: 3px;
+}
+
+.ov-art .ov-appr-amount {
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-text-strong);
+    white-space: nowrap;
+}
+
+.ov-art .ov-appr-status {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    color: var(--ss-text);
+    white-space: nowrap;
+    transition: color 0.28s ease;
+}
+
+.ov-art .ov-appr-card[data-ok] .ov-appr-status {
+    color: var(--ss-success-text);
+}

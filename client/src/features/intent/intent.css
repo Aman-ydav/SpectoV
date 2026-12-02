@@ -1,0 +1,47 @@
+/* Intent bar: the action beacon and the run dock. No glows, no shadows: rings are borders, motion is transform/opacity. */
+
+.intent-beacon {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
+    border: 2px solid var(--brand);
+    box-sizing: border-box;
+    animation: intent-beacon 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes intent-beacon {
+    0% { opacity: 0; transform: scale(1.1); }
+    22% { opacity: 1; transform: scale(1); }
+    80% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+}
+
+.intent-dock {
+    animation: intent-dock-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes intent-dock-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.intent-banner {
+    animation: intent-banner-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes intent-banner-in {
+    from { opacity: 0; transform: translate(-50%, -10px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* A step's status icon swaps in place with a small pop. */
+.intent-pop {
+    animation: intent-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes intent-pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intent-beacon { animation: none; opacity: 1; }
+    .intent-dock, .intent-pop { animation: none; }
+    .intent-banner { animation: none; transform: translate(-50%, 0); }
+}

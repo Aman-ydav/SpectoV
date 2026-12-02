@@ -14,6 +14,7 @@ import DoDemo from "./demos/DoDemo.jsx";
 import HeroDemo from "./demos/HeroDemo.jsx";
 import ProveDemo from "./demos/ProveDemo.jsx";
 import UnderstandDemo from "./demos/UnderstandDemo.jsx";
+import { AUTH_LAB } from "@/features/auth/panels/lab.js"; // the login/signup panels (dev lab only)
 
 export const REGISTRY = {
     plan: PlanTile, clicks: ClicksTile, perms: PermsTile, privacy: PrivacyTile,
@@ -38,8 +39,8 @@ export default function TileLab() {
     const theme = q.get("theme") === "dark" ? "dark" : "light";
     useEffect(() => setPreference(theme), [theme, setPreference]);
 
-    const Comp = REGISTRY[id];
-    const slot = TILE_SLOTS[id] ?? DEMO_SLOTS[id];
+    const Comp = REGISTRY[id] ?? AUTH_LAB[id]?.Comp;
+    const slot = TILE_SLOTS[id] ?? DEMO_SLOTS[id] ?? AUTH_LAB[id]?.slot;
     if (!Comp || !slot) return <p className="p-6 text-sm">Unknown id "{id}". Try: {Object.keys(REGISTRY).join(", ")}</p>;
 
     const w = Number(q.get("w")) || (mode === "desktop" ? slot.desktop.w : 358);
@@ -47,7 +48,7 @@ export default function TileLab() {
 
     return (
         <main className="min-h-screen bg-background p-6">
-            <div data-lab className="overflow-hidden rounded-3xl border border-border bg-card" style={{ width: w + 2, height: h + 2 }}>
+            <div data-lab className={`overflow-hidden rounded-3xl border border-border ${AUTH_LAB[id] ? "bg-secondary" : "bg-card"}`} style={{ width: w + 2, height: h + 2 }}>
                 <Comp width={w} height={h} theme={theme} stacked={mode === "stack"} />
             </div>
             <p className="mt-3 font-mono text-xs text-muted-foreground">

@@ -68,7 +68,6 @@ export function BentoGrid() {
     return (
         <section id="trust" className="mx-auto w-full max-w-[1160px] scroll-mt-20 px-5 py-16 lg:py-24">
             <Reveal className="grid max-w-2xl gap-3">
-                <p className="text-sm font-medium text-brand-ink">The trust layer</p>
                 <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A chat box can talk. This can be trusted to act.</h2>
                 <p className="text-lg text-muted-foreground">Wiring a prompt to a few buttons is easy. Letting it act safely is the hard part, and it's the part we built.</p>
             </Reveal>

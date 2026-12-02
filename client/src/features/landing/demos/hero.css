@@ -1,35 +1,71 @@
-/* HeroDemo. All rules belong to this demo (scoped under .lp-hero). */
+/* HeroDemo. All rules belong to this demo (scoped under .lp-hero). Content only: no window, no frame. */
 .lp-hero {
-    /* The page's tile clips and rounds the picture, so the stage itself is square and fills it */
+    /* No plate: the page is the ground. The stage only clips. */
     & .ss-stage {
         overflow: hidden;
         border-radius: 0;
-        background: var(--ss-well);
+        background: transparent;
     }
 
-    .lp-hero-win {
+    .lp-hero-root {
         position: absolute;
-    }
-
-    .lp-hero-main {
-        position: relative;
-        height: 100%;
-        overflow: hidden;
+        inset: 0;
         /* Larger than the kit's default row type: this demo is read at a glance on a landing page */
         --ss-row-title: 13px;
         --ss-row-meta: 12.5px;
         --ss-row-line: 18px;
+        --ss-fade: 64px;
     }
 
-    /* A page swap inside one window: chrome stays, only the body crossfades (200ms, 8px rise) */
+    /* ── The intent bar ── */
+    .lp-hero-bar {
+        position: absolute;
+        top: var(--G);
+        left: var(--G);
+        right: var(--G);
+        height: var(--bar-h);
+        z-index: 3;
+    }
+    .lp-hero-pill {
+        height: 100%;
+    }
+    .lp-hero-pill .ss-field__box {
+        height: var(--bar-h);
+        padding: 0 14px 0 16px;
+        border-radius: 999px;
+        background: var(--ss-surface);
+    }
+    .lp-hero-pill .ss-field__text {
+        font-size: 13.5px;
+    }
+    .lp-hero-trail {
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+    .lp-hero-trail[data-on] {
+        opacity: 1;
+    }
+    .lp-hero-root[data-narrow] .lp-hero-pill .ss-field__box {
+        padding: 0 12px;
+    }
+    .lp-hero-root[data-narrow] .lp-hero-pill .ss-field__text {
+        font-size: 12.5px;
+    }
+
+    /* ── Pages: the app's content, swapped inside one screen (200ms crossfade, 8px rise) ── */
     .lp-hero-view {
         position: absolute;
-        inset: var(--top) var(--rpad) 0 var(--padl);
+        top: var(--PT);
+        left: var(--G);
+        right: var(--G);
+        bottom: calc(var(--plan-bottom) + 36px); /* the list fades out above the plan strip */
         opacity: 0;
         transform: translateY(8px);
         pointer-events: none;
         will-change: transform;
-        transition: opacity 0.2s ease, transform 0.25s ease;
+        transition: opacity 0.3s ease, transform 0.25s ease;
     }
     .lp-hero-view[data-on] {
         opacity: 1;
@@ -47,16 +83,19 @@
     /* ── Overview ── */
     .lp-hero-kpis {
         display: flex;
-        gap: 10px;
-        margin-top: 12px;
+        margin-top: 10px;
+        border-radius: var(--ss-radius-lg);
+        background: var(--ss-surface);
+        box-shadow: var(--ss-shadow-card);
     }
     .lp-hero-kpi {
         flex: 1;
         display: grid;
         gap: 4px;
-        padding: 12px 14px;
-        border-radius: var(--ss-radius-lg);
-        background: var(--ss-canvas);
+        padding: 12px 16px;
+    }
+    .lp-hero-kpi + .lp-hero-kpi {
+        border-left: 1px solid var(--ss-line);
     }
     .lp-hero-kpi-label {
         display: block;
@@ -75,28 +114,25 @@
     .lp-hero-chart {
         margin-top: 16px;
     }
+    .lp-hero-root[data-narrow] .lp-hero-kpi {
+        padding: 10px 12px;
+    }
+    .lp-hero-root[data-narrow] .lp-hero-kpi-value {
+        font-size: 18px;
+    }
 
     /* ── Payments ── */
-    .lp-hero-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 8px;
+    .lp-hero-chips {
+        width: 128px;
+        margin-top: 8px;
     }
     .lp-hero-seg {
-        width: 124px;
-        flex: none;
+        width: 128px;
         will-change: transform;
-    }
-    /* The payment opens as a drawer over the list, like the real app's sheet: the list never reflows,
-       the drawer slides in on its own layer (transform), so nothing is cut or hops while it moves. */
-    .lp-hero-split {
-        position: relative;
     }
     .lp-hero-list {
         min-width: 0;
-        margin: 0 -8px; /* the rows' inset fill lines up with the title's edge */
+        margin: 10px -8px 0; /* the rows' inset fill lines up with the title's edge */
     }
     .lp-hero-name {
         font-size: 13px;
@@ -108,43 +144,64 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .lp-hero-detail {
+    /* ── The payment sheet: opens over the list like the real app's; the list never reflows ── */
+    .lp-hero-sheet-slot {
         position: absolute;
-        top: 0;
+        top: var(--PT);
         right: 0;
-        width: 244px;
-        transform: translateX(calc(100% + 40px));
+        width: var(--sheet-w);
+        z-index: 2;
+        pointer-events: none;
+    }
+    /* A real sheet is flush with the screen's edge: it bleeds off the right, its words stay 14px clear of it */
+    .lp-hero-sheet {
+        padding: 14px;
+        border-radius: var(--ss-radius-lg) 0 0 var(--ss-radius-lg);
+        background: var(--ss-surface);
+        box-shadow: var(--ss-shadow-card);
+        transform: translateX(calc(100% + 80px));
         opacity: 0;
         will-change: transform;
         /* leaving: slides out opaque, fading only at the end (a solid card never ghosts over the list) */
-        transition: transform 0.5s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.18s ease 0.34s;
+        transition: transform 0.5s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.16s ease 0.34s;
     }
-    .lp-hero-split[data-detail] .lp-hero-detail {
+    .lp-hero-sheet[data-open] {
         transform: none;
         opacity: 1;
         /* arriving: the fade rides the whole move */
-        transition: transform 0.55s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.34s ease;
+        transition: transform 0.55s cubic-bezier(0.45, 0, 0.1, 1), opacity 0.5s ease;
     }
-    .lp-hero-detail-in {
-        padding: 14px;
-        border: 1px solid var(--ss-line);
-        border-radius: var(--ss-radius-lg);
-        background: var(--ss-surface);
-        box-shadow: var(--ss-shadow-satellite);
-    }    .lp-hero-d-head {
+    .lp-hero-d-head {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
-        margin-bottom: 10px;
     }
     .lp-hero-d-name {
+        flex: 1;
+        min-width: 0;
         font-size: 14px;
         font-weight: 600;
         color: var(--ss-text-strong);
     }
+    .lp-hero-d-amount {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ss-text-strong);
+        font-variant-numeric: tabular-nums;
+    }
+    .lp-hero-amount-big {
+        margin: 10px 0 12px 36px; /* starts at the name's edge, not under the avatar */
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--ss-text-strong);
+        font-variant-numeric: tabular-nums;
+    }
     .lp-hero-tabs {
-        margin-bottom: 12px;
+        margin: 12px 0;
+    }
+    .lp-hero-amount-big + .lp-hero-tabs {
+        margin-top: 0;
     }
     .lp-hero-panes {
         display: grid;
@@ -155,23 +212,20 @@
         transform: translateY(6px);
         pointer-events: none;
         will-change: transform;
-        transition: opacity 0.2s ease, transform 0.25s ease;
+        transition: opacity 0.3s ease, transform 0.25s ease;
     }
     .lp-hero-pane[data-on] {
         opacity: 1;
         transform: none;
     }
-    .lp-hero-amount-big {
-        font-size: 26px;
-        font-weight: 600;
-        line-height: 1.2;
-        color: var(--ss-text-strong);
-        font-variant-numeric: tabular-nums;
+    .lp-hero-panes .lp-hero-pane:first-child {
+        display: grid;
+        gap: 10px;
     }
     .lp-hero-kv {
         display: flex;
+        justify-content: space-between;
         gap: 10px;
-        margin-top: 8px;
     }
     .lp-hero-faint {
         font-size: 12.5px;
@@ -215,151 +269,21 @@
         line-height: 1.4;
         color: var(--ss-text-strong);
     }
-
-    /* ── Beacons: a ring that lands on the target, never travels ── */
-    .lp-hero-beacon {
-        position: absolute;
-        z-index: 5;
-        border: 2px solid var(--ss-accent);
-        border-radius: 9px;
-        opacity: 0;
-        transform: scale(0.94);
-        pointer-events: none;
-        will-change: transform;
-        transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .lp-hero-beacon[data-on] {
-        opacity: 1;
-        transform: none;
-    }
-
-    /* ── The intent bar, in the app's top bar ── */
-    .lp-hero-pill {
-        position: absolute;
-        top: 14px;
-        left: var(--padl);
-        right: var(--rpad);
-        z-index: 6;
-    }
-    .lp-hero-pill .ss-field__box {
-        height: 42px;
-        padding: 0 14px 0 16px;
-        border-radius: 999px;
-        background: var(--ss-surface);
-    }
-    .lp-hero-pill .ss-field__text {
-        font-size: 13.5px;
-    }
-    .lp-hero-trail {
-        display: grid;
-        align-items: center;
-        justify-items: end;
-        min-width: 150px;
-    }
-    .lp-hero-trail-layer {
-        grid-area: 1 / 1;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        opacity: 0;
-        transition: opacity 0.25s ease;
-    }
-    .lp-hero-trail-layer[data-on] {
-        opacity: 1;
-    }
-    .lp-hero-verified {
-        margin-left: 4px;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--ss-success-text);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-    .lp-hero-verified[data-on] {
-        opacity: 1;
-    }
-
-    /* ── Tight: the detail panel replaces the list (and the intent bar drops its icon and spare words) ── */
-    .lp-hero-main[data-tight] {
-        --ss-row-title: 12.5px;
-        .lp-hero-pill {
-            top: 10px;
+    .lp-hero-root[data-narrow] {
+        .lp-hero-sheet-slot {
+            right: var(--G);
+            width: var(--sheet-w);
         }
-        .lp-hero-pill .ss-field__box {
-            height: 38px;
-            padding: 0 12px;
+        .lp-hero-sheet {
+            padding: 12px;
+            border-radius: var(--ss-radius-lg);
+            transform: translateX(calc(100% + 40px));
         }
-        .lp-hero-pill .ss-field__text {
-            font-size: 12px;
-        }
-        .lp-hero-trail {
-            min-width: 16px;
-        }
-        .lp-hero-meter {
-            position: absolute;
-            top: 54px;
-            left: var(--padl);
-            right: var(--rpad);
-            height: 4px;
-        }
-        .lp-hero-kpi:nth-child(3) {
-            display: none;
-        }
-        .lp-hero-kpi {
-            padding: 10px 12px;
-        }
-        .lp-hero-kpi-value {
-            font-size: 18px;
-        }
-        .lp-hero-seg {
-            width: 108px;
-        }
-    }
-    .lp-hero-main[data-short] {
-        .lp-hero-pill {
-            top: 10px;
-        }
-        .lp-hero-pill .ss-field__box {
-            height: 38px;
-        }
-        /* the drawer covers the header row too, so the payoff always fits a short stage */
-        .lp-hero-detail {
-            top: -36px;
-        }
-        .lp-hero-detail-in {
-            padding: 10px 12px;
-        }
-        .lp-hero-d-head {
-            margin-bottom: 6px;
-        }
-        .lp-hero-tabs {
-            margin-bottom: 8px;
-        }
-        .lp-hero-amount-big {
-            font-size: 22px;
-        }
-        .lp-hero-log {
-            gap: 4px 10px;
-        }
-        .lp-hero-cause {
-            margin-top: 8px;
-            padding: 9px 11px;
-        }
-        .lp-hero-cause-text {
-            font-size: 12.5px;
-        }
-    }
-    .lp-hero-main[data-swap] {
-        .lp-hero-detail {
-            left: 0;
-            width: auto;
-            transform: translateX(108%);
-        }
-        .lp-hero-split[data-detail] .lp-hero-detail {
+        .lp-hero-sheet[data-open] {
             transform: none;
         }
-        .lp-hero-amount-big {
-            font-size: 22px;
+        .lp-hero-tabs {
+            margin: 10px 0;
         }
         .lp-hero-cause {
             margin-top: 10px;
@@ -368,5 +292,53 @@
         .lp-hero-cause-text {
             font-size: 12.5px;
         }
+    }
+
+    /* ── The plan strip: outside the camera, so it never moves ── */
+    .lp-hero-plan {
+        position: absolute;
+        left: var(--G);
+        bottom: var(--plan-bottom);
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
+        padding: 0 14px 0 11px;
+        border-radius: 999px;
+        background: var(--ss-surface);
+        box-shadow: var(--ss-shadow-card);
+        opacity: 0;
+        transform: translateY(6px);
+        will-change: transform;
+        transition: opacity 0.25s ease, transform 0.3s ease;
+    }
+    .lp-hero-plan[data-on] {
+        opacity: 1;
+        transform: none;
+    }
+    .lp-hero-plan-checks {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .lp-hero-plan-label {
+        display: inline-block;
+        min-width: 134px; /* holds the longest label, so the strip never resizes mid-story */
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ss-text-strong);
+    }
+    .lp-hero-plan[data-done] .lp-hero-plan-label {
+        color: var(--ss-success-text);
+    }
+
+    /* where the cursor waits between loops */
+    .lp-hero-rest {
+        position: absolute;
+        right: calc(var(--G) + 28px);
+        bottom: 14px;
+        width: 2px;
+        height: 2px;
     }
 }

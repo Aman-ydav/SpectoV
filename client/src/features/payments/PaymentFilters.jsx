@@ -35,6 +35,7 @@ export function PaymentFilters({ filters, update, errors, activeCount, clear }) 
                         <button
                             key={s || "all"}
                             type="button"
+                            data-intent-target={`payments-filter-${s || "all"}`}
                             aria-pressed={active}
                             onClick={() => update({ status: s })}
                             className={cn(
@@ -55,6 +56,7 @@ export function PaymentFilters({ filters, update, errors, activeCount, clear }) 
                         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                         <Input
                             id="pf-q"
+                            data-intent-target="payments-search"
                             type="search"
                             value={qInput}
                             onChange={(e) => setQInput(e.target.value)}

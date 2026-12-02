@@ -1,11 +1,13 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { ApiError } from "../utils/apiError.js";
 import { env } from "../config/env.js";
 
-const make = ({ windowMs, limit, message }) =>
+const make = ({ windowMs, limit, message, perUser = false }) =>
     rateLimit({
         windowMs,
         limit,
+        // Intent routes sit behind verifyAuth, so the signed-in user is the better key than a shared IP
+        ...(perUser ? { keyGenerator: (req) => req.user?._id?.toString() ?? ipKeyGenerator(req.ip) } : {}),
         standardHeaders: "draft-8",
         legacyHeaders: false,
         skip: () => env.NODE_ENV === "test", // automated tests make many calls from one IP
@@ -26,9 +28,18 @@ export const authLimiter = make({
     message: "Too many attempts, try again in a few minutes",
 });
 
-// Intent planning calls the LLM, which costs quota, so keep it tighter
+// Intent planning can call an AI provider (quota!), so: 20 plans a minute per user
 export const intentLimiter = make({
     windowMs: 60 * 1000,
     limit: 20,
     message: "You're sending intents too fast, wait a moment",
+    perUser: true,
+});
+
+// The calls that drive a run (run, advance, report, clarify, cancel): a long run makes many, so a roomier limit
+export const intentRunLimiter = make({
+    windowMs: 60 * 1000,
+    limit: 120,
+    message: "Too many steps at once, wait a moment",
+    perUser: true,
 });

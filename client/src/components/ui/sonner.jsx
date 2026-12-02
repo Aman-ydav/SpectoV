@@ -6,13 +6,15 @@
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner } from "sonner";
+import { useTheme } from "@/components/theme/ThemeProvider.jsx";
 
 const Toaster = ({
   ...props
 }) => {
+  const { resolved } = useTheme();
   return (
     <Sonner
-      theme="system"
+      theme={resolved}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

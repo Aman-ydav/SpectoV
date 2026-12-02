@@ -33,7 +33,7 @@ const STEPS = [
     },
 ];
 
-const AUTO_MS = 13000;
+const AUTO_MS = 15500; // a bit longer than the longest demo loop, so each story plays through once
 
 /** Three steps with a mini animated demo each. Auto-advances; hover/focus or a click takes over. */
 export function HowItWorks() {
@@ -44,6 +44,16 @@ export function HowItWorks() {
     const [held, setHeld] = useState(false);
     const [ref, width] = useWidth();
     const timer = useRef(null);
+
+    // The navbar's menu can pick a tab: window.dispatchEvent(new CustomEvent("dwim:how-tab", { detail: "prove" }))
+    useEffect(() => {
+        const onPick = (e) => {
+            const i = STEPS.findIndex((st) => st.id === e.detail);
+            if (i >= 0) setActive(i);
+        };
+        window.addEventListener("dwim:how-tab", onPick);
+        return () => window.removeEventListener("dwim:how-tab", onPick);
+    }, []);
 
     useEffect(() => {
         if (held || reduced) return undefined;
@@ -58,7 +68,6 @@ export function HowItWorks() {
     return (
         <section id="how" className="mx-auto w-full max-w-[1160px] scroll-mt-20 px-5 py-16 lg:py-24">
             <Reveal className="grid max-w-2xl gap-3">
-                <p className="text-sm font-medium text-brand-ink">How it works</p>
                 <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Understand. Do. Prove.</h2>
                 <p className="text-lg text-muted-foreground">Three things a chat box doesn't do, shown running.</p>
             </Reveal>
@@ -117,7 +126,7 @@ export function HowItWorks() {
                     })}
                 </div>
 
-                <div role="tabpanel" id="how-panel" aria-labelledby={`how-tab-${step.id}`} className="overflow-hidden rounded-3xl border border-border bg-card">
+                <div role="tabpanel" id="how-panel" aria-labelledby={`how-tab-${step.id}`} className="overflow-hidden">
                     <div ref={ref} style={{ height }} className="relative">
                         <AnimatePresence mode="wait" initial={false}>
                             <motion.div key={step.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="absolute inset-0">

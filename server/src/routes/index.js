@@ -2,6 +2,8 @@ import { Router } from "express";
 import healthRoutes from "./health.routes.js";
 import authRoutes from "./auth.routes.js";
 import dataRoutes from "./data.routes.js";
+import intentRoutes from "./intent.routes.js";
+import auditRoutes from "./audit.routes.js";
 import { verifyAuth } from "../middlewares/auth.js";
 
 const router = Router();
@@ -11,9 +13,10 @@ router.use("/auth", authRoutes);
 
 // Everything below needs a signed-in user. Auth is attached per prefix (not blanket) so an
 // unknown URL still gets a clean 404 instead of a 401.
-const PROTECTED = ["/overview", "/payments", "/customers", "/reports", "/approvals", "/workspaces"];
+const PROTECTED = ["/overview", "/payments", "/customers", "/reports", "/approvals", "/workspaces", "/intents", "/audit"];
 router.use(PROTECTED, verifyAuth);
+router.use("/intents", intentRoutes);
+router.use("/audit", auditRoutes);
 router.use("/", dataRoutes);
-// M2: router.use("/intents", intentRoutes);  M3: router.use("/audit", auditRoutes);
 
 export default router;

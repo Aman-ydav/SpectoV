@@ -69,6 +69,7 @@ export default function LoginPage() {
 
     return (
         <AuthLayout
+            panel="login"
             title="Welcome back"
             subtitle="Sign in to pick up where you left off."
             footer={

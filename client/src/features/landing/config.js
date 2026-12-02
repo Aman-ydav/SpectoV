@@ -42,7 +42,7 @@ export const TILE_COPY = {
 
 // Hero demo + "how it works" demos
 export const DEMO_SLOTS = {
-    hero:       { desktop: { w: 640, h: 440 }, stack: { h: 340 } },
+    hero:       { desktop: { w: 640, h: 440 }, stack: { h: 400 } },
     understand: { desktop: { w: 600, h: 380 }, stack: { h: 320 } },
     do:         { desktop: { w: 600, h: 380 }, stack: { h: 320 } },
     prove:      { desktop: { w: 600, h: 380 }, stack: { h: 320 } },

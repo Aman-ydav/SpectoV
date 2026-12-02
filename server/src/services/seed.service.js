@@ -25,7 +25,12 @@ const LAST = ["Nair", "Mehta", "Rao", "Shah", "Verma", "Singh", "Iyer", "Gupta",
 const DOMAINS = ["example.com", "example.org", "example.in"];
 
 // Named people required by the demo flows (must exist before random ones)
-const MUST_HAVE = ["Priya Nair", "Arjun Mehta", "Neha Rao", "Karan Shah", "Isha Verma", "Vikram Singh", "Ananya Iyer", "Rohan Gupta", "Meera Kapoor"];
+const MUST_HAVE = ["Priya Nair", "Arjun Mehta", "Neha Rao", "Karan Shah", "Kavya Menon", "Isha Verma", "Vikram Singh", "Ananya Iyer", "Rohan Gupta", "Meera Kapoor"];
+
+// People the demo flows talk about by first name ("Refund Arjun's payment"). Their first names belong to
+// them alone, and they get ONLY their hand-placed payments, so each sentence matches exactly what it should.
+const DEMO_ONLY = ["Priya Nair", "Arjun Mehta", "Neha Rao", "Karan Shah", "Kavya Menon"];
+const RESERVED_FIRST = new Set(MUST_HAVE.map((n) => n.split(" ")[0]));
 
 function mulberry32(seed) {
     let a = seed;
@@ -83,8 +88,9 @@ export async function seedWorkspace(workspace, { now = new Date() } = {}) {
     const names = [...MUST_HAVE];
     const seen = new Set(names);
     while (names.length < 60) {
-        const n = `${pick(FIRST)} ${pick(LAST)}`;
-        if (!seen.has(n)) {
+        const first = pick(FIRST);
+        const n = `${first} ${pick(LAST)}`;
+        if (!RESERVED_FIRST.has(first) && !seen.has(n)) {
             seen.add(n);
             names.push(n);
         }
@@ -96,6 +102,7 @@ export async function seedWorkspace(workspace, { now = new Date() } = {}) {
         email: `${name.toLowerCase().replace(/\s+/g, ".")}@${pick(DOMAINS)}`,
     }));
     const byName = Object.fromEntries(customers.map((c) => [c.name, c]));
+    const pool = customers.filter((c) => !DEMO_ONLY.includes(c.name)); // random history is spread over everyone else
     await Customer.insertMany(customers, { ordered: false });
 
     // ── Payments ─────────────────────────────────────────────
@@ -122,7 +129,7 @@ export async function seedWorkspace(workspace, { now = new Date() } = {}) {
 
     // Random history
     for (let i = 0; i < PAYMENT_COUNT; i++) {
-        const customer = pick(customers);
+        const customer = pick(pool);
         const daysAgo = Math.floor(Math.pow(rand(), 1.15) * DAYS);
         const hour = 8 + Math.floor(rand() * 15);
         const minute = Math.floor(rand() * 60);
@@ -170,7 +177,7 @@ export async function seedWorkspace(workspace, { now = new Date() } = {}) {
         drafts.push(make({ customer: byName[name], amountRupees: rupees, status: "succeeded", method, createdAt: dayInstant(daysAgo, hour, minute) }));
     // Succeeded payments today, so the dashboard's "today" never reads ₹0
     for (const [name, rupees, method, h, m] of [["Meera Kapoor", 2300, "upi", 9, 40], ["Kavya Menon", 1250, "card", 10, 10], ["Rahul Das", 4150, "card", 11, 20], ["Pooja Iyer", 780, "upi", 12, 5]]) {
-        const customer = byName[name] ?? customers[(rupees + h) % customers.length];
+        const customer = byName[name] ?? pool[(rupees + h) % pool.length];
         drafts.push(make({ customer, amountRupees: rupees, status: "succeeded", method, createdAt: todayAt(h, m) }));
     }
     ok("Karan Shah", 9200, 1, 15, 20);

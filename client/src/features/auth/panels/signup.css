@@ -1,0 +1,109 @@
+/* SignupPanel. Every rule belongs to this piece (scoped under .ap-su). */
+.ap-su {
+    & .ss-stage {
+        overflow: hidden;
+        border-radius: 0;
+        background: transparent; /* the pane's own tint is the ground */
+    }
+
+    /* The workspace: pinned top-left, runs off the bottom */
+    .ap-su-card {
+        position: absolute;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 14px;
+        overflow: hidden;
+        background: var(--ss-surface);
+        box-shadow: var(--ss-shadow-card);
+        --ss-row-title: 14px;
+        --ss-row-subtitle: 12.5px;
+        --ss-row-meta: 13px;
+        --ss-row-line: 19px;
+    }
+    .ap-su-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        height: 24px;
+    }
+    .ap-su-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ss-text-strong);
+    }
+    .ap-su-count {
+        font-size: 12.5px;
+        color: var(--ss-text-faint);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ap-su-roles {
+        display: grid;
+        gap: 10px;
+    }
+    .ap-su-viewas {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .ap-su-label {
+        width: 52px;
+        flex: none;
+        font-size: 12.5px;
+        color: var(--ss-text-faint);
+    }
+    .ap-su-seg {
+        flex: none;
+    }
+    /* The result: a quiet sunken strip, the one thing the role changes */
+    .ap-su-result {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 48px;
+        padding: 0 14px;
+        border-radius: var(--ss-radius-lg);
+        background: var(--ss-ink-1);
+    }
+    .ap-su-action {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ss-text-strong);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ap-su-list {
+        display: grid;
+        margin: 0 -8px;
+    }
+    .ap-su-row {
+        box-sizing: border-box;
+        height: 44px;
+    }
+    .ap-su-name {
+        font-weight: 600;
+        color: var(--ss-text-strong);
+    }
+    .ap-su-amount {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ss-text-strong);
+    }
+
+    /* The phone straddles the card's right edge, top in the upper half, off the bottom */
+    .ap-su-phone {
+        position: absolute;
+        box-shadow: none; /* house rule: no drop shadows (the kit phone draws a long one) */
+    }
+
+    .ap-su-rest {
+        position: absolute;
+        right: 22px;
+        bottom: 24px;
+        width: 2px;
+        height: 2px;
+    }
+}

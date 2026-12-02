@@ -88,6 +88,7 @@ export default function SignupPage() {
 
     return (
         <AuthLayout
+            panel="signup"
             title="Create your account"
             subtitle="Your workspace comes ready with sample payments to explore."
             footer={

@@ -9,7 +9,8 @@ const approvalSchema = new mongoose.Schema(
         summary: { type: String, required: true, maxlength: 200 },
         amountPaise: { type: Number, default: null },
         paymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment", default: null },
-        runId: { type: mongoose.Schema.Types.ObjectId, default: null }, // set by the intent engine in M2
+        runId: { type: mongoose.Schema.Types.ObjectId, default: null }, // set by the intent engine
+        stepIndex: { type: Number, default: null }, // which step of that run is waiting
         status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
         requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
         requestedByName: { type: String, required: true, maxlength: 60 },

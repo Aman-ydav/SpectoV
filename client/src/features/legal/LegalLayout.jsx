@@ -10,7 +10,9 @@ import { usePageTitle } from "@/lib/usePageTitle.js";
 /** Shared page for Privacy, Terms and Security: title, version/effective date, readable column. */
 export function LegalLayout({ title, summary, children }) {
     usePageTitle(title);
-    useEffect(() => window.scrollTo({ top: 0 }), []);
+    useEffect(() => {
+        window.scrollTo({ top: 0 });
+    }, []);
     return (
         <div className="grid min-h-screen grid-rows-[auto_1fr_auto] bg-background">
             <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-6 py-6">

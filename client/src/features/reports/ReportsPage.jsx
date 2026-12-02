@@ -21,6 +21,7 @@ export default function ReportsPage() {
     const tz = workspace?.timezone || DEFAULT_TZ;
     const { params, update } = useUrlParams();
     const page = Math.max(1, parseInt(params.get("page") ?? "1", 10) || 1);
+    const highlight = params.get("highlight") ?? ""; // set by the intent bar: the report it just built
     const [dialogOpen, setDialogOpen] = useState(false);
 
     const query = useGetReportsQuery({ page, limit: 20 });
@@ -64,7 +65,11 @@ export default function ReportsPage() {
                             </TableHeader>
                             <TableBody>
                                 {query.data.items.map((r) => (
-                                    <TableRow key={r.id}>
+                                    <TableRow
+                                        key={r.id}
+                                        data-intent-target={`reports-row-${r.id}`}
+                                        className={cn(highlight === r.id && "bg-brand/10")}
+                                    >
                                         <TableCell>
                                             <span className="block font-medium">{r.title}</span>
                                             <span className="block text-xs text-muted-foreground">{TYPE_LABELS[r.type] ?? r.type}</span>

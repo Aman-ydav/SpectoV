@@ -17,6 +17,8 @@ const TermsPage = lazy(() => import("@/features/legal/TermsPage.jsx"));
 const SecurityPage = lazy(() => import("@/features/legal/SecurityPage.jsx"));
 // Dev-only: renders one landing tile/demo at an exact size + theme for filming (not in production builds)
 const TileLab = import.meta.env.DEV ? lazy(() => import("@/features/landing/TileLab.jsx")) : null;
+// Dev-only: renders one dashboard KPI corner picture for filming (not in production builds)
+const ArtLab = import.meta.env.DEV ? lazy(() => import("@/features/overview/ArtLab.jsx")) : null;
 
 export default function App() {
     return (
@@ -28,6 +30,7 @@ export default function App() {
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/security" element={<SecurityPage />} />
                 {TileLab ? <Route path="/lab" element={<TileLab />} /> : null}
+                {ArtLab ? <Route path="/lab-dash" element={<ArtLab />} /> : null}
 
                 {/* Need the API: wait for the server to be awake first */}
                 <Route element={<ServerGate />}>

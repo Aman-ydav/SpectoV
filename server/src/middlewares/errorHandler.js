@@ -83,6 +83,7 @@ export const errorHandler = (err, req, res, _next) => {
         success: false,
         message: apiError.message,
         errors: apiError.errors,
+        ...(apiError.code ? { code: apiError.code } : {}), // e.g. NEEDS_CLARIFICATION: lets a client react without parsing text
         requestId: req.id,
         ...(env.isProd ? {} : { stack: apiError.stack }),
     });

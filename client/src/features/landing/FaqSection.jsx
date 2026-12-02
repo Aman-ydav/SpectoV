@@ -14,7 +14,6 @@ export function FaqSection() {
     return (
         <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-20 px-5 py-16 lg:py-24">
             <Reveal className="grid gap-3 text-center">
-                <p className="text-sm font-medium text-brand-ink">Questions</p>
                 <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Fair things to ask</h2>
             </Reveal>
             <Reveal delay={0.05} className="mt-8">

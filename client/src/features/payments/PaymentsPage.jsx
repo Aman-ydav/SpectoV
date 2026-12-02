@@ -27,12 +27,19 @@ export default function PaymentsPage() {
     const openPayment = (id) => update({ open: id }, { replace: false }); // push, so Back closes the sheet
     const closePayment = () => update({ open: "" }, { replace: false });
 
+    // What the intent bar reads back from this screen to verify a "filter payments" step: the filters in force and how many
+    // payments the table is showing. (Read by features/intent/runner; it does not change how the page looks.)
+    const num = (v) => (v === "" ? null : Number(v));
+    const listState = invalid ? "invalid" : query.isLoading || query.isFetching ? "loading" : query.isError ? "error" : data?.items.length === 0 ? "empty" : "ready";
+    const listFilters = JSON.stringify({ status: filters.status, q: filters.q, from: filters.from, to: filters.to, min: num(filters.min), max: num(filters.max) });
+
     return (
         <div className="grid grid-cols-1 gap-6">
             <PageHeader title="Payments" description="Search, filter and open any payment to see what happened." />
 
             <PaymentFilters filters={filters} update={update} errors={errors} activeCount={activeCount} clear={clear} />
 
+            <div className="contents" data-intent-list="payments" data-intent-state={listState} data-intent-total={data?.total ?? ""} data-intent-filters={listFilters}>
             {invalid ? (
                 <EmptyState icon={SearchX} title="Fix the filter to see results" description={errors.range || errors.amount} />
             ) : query.isLoading ? (
@@ -70,6 +77,7 @@ export default function PaymentsPage() {
                                 {data.items.map((p) => (
                                     <TableRow
                                         key={p.id}
+                                        data-intent-target={`payments-row-${p.id}`}
                                         onClick={() => openPayment(p.id)}
                                         className="cursor-pointer transition-colors hover:bg-secondary/60 has-[:focus-visible]:bg-secondary"
                                     >
@@ -98,6 +106,7 @@ export default function PaymentsPage() {
                     <Pagination data={data} isFetching={query.isFetching} onPage={(page) => update({ page })} />
                 </div>
             )}
+            </div>
 
             <PaymentSheet id={filters.open} onClose={closePayment} />
         </div>

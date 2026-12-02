@@ -11,6 +11,7 @@ import { RefreshToken } from "../models/refreshToken.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { assertEmailDeliverable } from "../utils/emailCheck.js";
 import { eraseWorkspace, provisionWorkspace } from "./workspace.service.js";
+import { destroyAvatar, isCloudinaryAvatar } from "./cloudinary.service.js";
 
 const BCRYPT_COST = 12;
 const MAX_FAILED = 5;
@@ -127,6 +128,7 @@ export async function googleSignIn({ credential }) {
 
 /** Right to erasure: removes the account, its sessions, and every workspace it owns. */
 export async function deleteAccount(user) {
+    if (isCloudinaryAvatar(user.avatarUrl)) await destroyAvatar(user._id); // best effort: never blocks erasure
     const owned = await Workspace.find({ ownerId: user._id }).select("_id").lean();
     for (const w of owned) await eraseWorkspace(w._id);
     await Membership.deleteMany({ userId: user._id });

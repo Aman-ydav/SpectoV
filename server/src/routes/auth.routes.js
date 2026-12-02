@@ -3,7 +3,9 @@ import { validate } from "../middlewares/validate.js";
 import { verifyAuth } from "../middlewares/auth.js";
 import { authLimiter } from "../middlewares/rateLimiter.js";
 import { deleteAccountSchema, googleSchema, loginSchema, signupSchema } from "../validators/auth.validators.js";
+import { avatarSchema } from "../validators/upload.validators.js";
 import * as auth from "../controllers/auth.controller.js";
+import * as upload from "../controllers/upload.controller.js";
 
 const router = Router();
 
@@ -18,6 +20,7 @@ router.post("/logout", auth.logout);
 router.get("/me", verifyAuth, auth.me);
 router.get("/me/export", verifyAuth, auth.exportData);
 router.post("/logout-all", verifyAuth, auth.logoutAll);
+router.patch("/me/avatar", verifyAuth, validate({ body: avatarSchema }), upload.setAvatar);
 router.delete("/me", verifyAuth, validate({ body: deleteAccountSchema }), auth.remove);
 
 export default router;

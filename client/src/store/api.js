@@ -126,6 +126,13 @@ const apiSlice = createApi({
         }),
 
         // â”€â”€ workspace
+        // profile photo: a signed ticket for the browser's direct upload to Cloudinary, then save the version it returned
+        getAvatarSignature: builder.mutation({ query: () => ({ url: "/uploads/avatar-signature", method: "POST" }) }),
+        setAvatar: builder.mutation({
+            query: (body) => ({ url: "/auth/me/avatar", method: "PATCH", body }),
+            invalidatesTags: onSuccess(["Me"]),
+        }),
+
         getMembers: builder.query({ query: () => "/workspaces/current/members", providesTags: ["Members"] }),
         updateMemberRole: builder.mutation({
             query: ({ userId, role }) => ({ url: `/workspaces/current/members/${userId}`, method: "PATCH", body: { role } }),
@@ -256,6 +263,8 @@ export const auditExportUrl = "/api/v1/audit/export.csv";
 export const {
     useGetHealthQuery,
     useGetMeQuery,
+    useGetAvatarSignatureMutation,
+    useSetAvatarMutation,
     useSignupMutation,
     useLoginMutation,
     useGoogleSignInMutation,

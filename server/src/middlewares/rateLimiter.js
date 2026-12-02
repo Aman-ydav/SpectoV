@@ -44,6 +44,14 @@ export const intentRunLimiter = make({
     perUser: true,
 });
 
+// Photo upload tickets: ten per ten minutes is plenty for a profile picture
+export const uploadLimiter = make({
+    windowMs: 10 * 60 * 1000,
+    limit: 10,
+    message: "Too many photo uploads, try again in a few minutes",
+    perUser: true,
+});
+
 // The eval check runs ~50 intents through the engine: three a ten minutes is plenty
 export const evalLimiter = make({
     windowMs: 10 * 60 * 1000,

@@ -43,3 +43,11 @@ export const intentRunLimiter = make({
     message: "Too many steps at once, wait a moment",
     perUser: true,
 });
+
+// The eval check runs ~50 intents through the engine: three a ten minutes is plenty
+export const evalLimiter = make({
+    windowMs: 10 * 60 * 1000,
+    limit: 3,
+    message: "The check was run a few times already, try again in a few minutes",
+    perUser: true,
+});

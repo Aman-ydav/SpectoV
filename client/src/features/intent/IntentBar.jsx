@@ -1,12 +1,14 @@
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { Suspense, lazy, useEffect, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { openCommand } from "@/store/uiSlice.js";
 import { toggleCommand } from "@/store/uiSlice.js";
 import { setText } from "@/store/intentSlice.js";
-import { IntentDialog } from "./IntentDialog.jsx";
 import { IntentProvider } from "./IntentContext.jsx";
 import { ResumeBanner } from "./ResumeBanner.jsx";
-import { RunDock } from "./RunDock.jsx";
+
+// The palette and the run dock are the heavy parts: they load the first time they are needed.
+const IntentDialog = lazy(() => import("./IntentDialog.jsx").then((m) => ({ default: m.IntentDialog })));
+const RunDock = lazy(() => import("./RunDock.jsx").then((m) => ({ default: m.RunDock })));
 
 /**
  * The intent bar. Mount it once inside the signed-in shell (it replaces CommandStub):
@@ -18,6 +20,9 @@ import { RunDock } from "./RunDock.jsx";
  */
 export function IntentBar() {
     const dispatch = useDispatch();
+    const needed = useSelector((s) => s.ui.commandOpen || s.intent.dockOpen || !!s.intent.run);
+    const everNeeded = useRef(false);
+    if (needed) everNeeded.current = true;
 
     useEffect(() => {
         const onKey = (e) => {
@@ -42,8 +47,12 @@ export function IntentBar() {
 
     return (
         <IntentProvider>
-            <IntentDialog />
-            <RunDock />
+            {everNeeded.current ? (
+                <Suspense fallback={null}>
+                    <IntentDialog />
+                    <RunDock />
+                </Suspense>
+            ) : null}
             <ResumeBanner />
         </IntentProvider>
     );

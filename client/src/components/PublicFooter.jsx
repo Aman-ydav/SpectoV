@@ -1,10 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
-import { motion, useReducedMotion } from "motion/react";
 import { Mail } from "lucide-react";
 import { brand } from "@/config/brand.js";
 import { GithubMark, LinkedinMark } from "@/components/BrandIcons.jsx";
 import { Wordmark } from "@/components/Wordmark.jsx";
 import { cn } from "@/lib/utils";
+import { useInView } from "@/lib/useInView.js";
+import { useReducedMotion } from "@/lib/useReducedMotion.js";
 
 const linkClass =
     "inline-flex w-fit items-center gap-2 text-sm text-muted-foreground transition-[transform,color] duration-200 hover:translate-x-0.5 hover:text-foreground";
@@ -59,22 +60,25 @@ function ExternalLink({ href, children }) {
 /** One huge "Dwim", clipped by the bottom edge of the page so ~85% of the letters show. */
 function GiantWordmark() {
     const reduced = useReducedMotion();
+    const [ref, seen] = useInView();
     const letters = Array.from(brand.name);
+    const show = reduced || seen;
     return (
-        <div aria-hidden="true" className="giant-wordmark mx-auto w-full max-w-[1400px] select-none px-3 sm:px-5">
+        <div ref={ref} aria-hidden="true" className="giant-wordmark mx-auto w-full max-w-[1400px] select-none px-3 sm:px-5">
             <div className="giant-wordmark__box">
                 <span className="giant-wordmark__text">
                     {letters.map((ch, i) => (
-                        <motion.span
+                        <span
                             key={i}
                             className="inline-block"
-                            initial={reduced ? false : { y: "55%", opacity: 0 }}
-                            whileInView={{ y: 0, opacity: 1 }}
-                            viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-                            transition={{ duration: 0.9, delay: i * 0.08, ease: [0.22, 0.8, 0.24, 1] }}
+                            style={{
+                                transform: show ? "none" : "translateY(55%)",
+                                opacity: show ? 1 : 0,
+                                transition: reduced ? "none" : `transform 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) ${i * 0.08}s, opacity 0.9s ease ${i * 0.08}s`,
+                            }}
                         >
                             {ch}
-                        </motion.span>
+                        </span>
                     ))}
                 </span>
             </div>

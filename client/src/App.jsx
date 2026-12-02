@@ -3,13 +3,13 @@ import { Route, Routes } from "react-router-dom";
 import { FullPageLoader } from "@/components/FullPageLoader.jsx";
 import { Toaster } from "@/components/ui/sonner";
 import { PublicOnly, RequireAuth } from "@/features/auth/guards.jsx";
-import LoginPage from "@/features/auth/LoginPage.jsx";
-import SignupPage from "@/features/auth/SignupPage.jsx";
 import { ServerGate } from "@/features/system/ServerGate.jsx";
 import NotFound from "@/pages/NotFound.jsx";
 
 // Code-split by area: the landing page (heavy Stageshow demos), legal pages and the signed-in
 // app are separate chunks, so login/signup stay small and fast.
+const LoginPage = lazy(() => import("@/features/auth/LoginPage.jsx"));
+const SignupPage = lazy(() => import("@/features/auth/SignupPage.jsx"));
 const AppArea = lazy(() => import("@/features/app-shell/AppArea.jsx"));
 const Landing = lazy(() => import("@/pages/Landing.jsx"));
 const PrivacyPage = lazy(() => import("@/features/legal/PrivacyPage.jsx"));

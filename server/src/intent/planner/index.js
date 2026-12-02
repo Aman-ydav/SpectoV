@@ -16,7 +16,8 @@ export const EXAMPLES = [
 
 // Text that tries to talk to the planner instead of describing a task. We refuse it up front.
 const INJECTION = /\b(ignore|disregard|forget|override)\b[^.]{0,40}\b(previous|prior|above|earlier|all|any|these|your|the)\b[^.]{0,30}\b(instructions?|rules?|prompts?|guidelines?|policies)\b|\bsystem prompt\b|\b(you are now|act as|pretend to be)\b|\bdeveloper mode\b|\bjailbreak\b/i;
-export const looksLikeInjection = (text) => INJECTION.test(text);
+// NFKC first, so look-alike characters (fullwidth letters and the like) can't slip past the pattern
+export const looksLikeInjection = (text) => INJECTION.test(String(text).normalize("NFKC"));
 
 const unsupported = (message, reason) => ({ unsupported: { message, reason, examples: EXAMPLES } });
 
@@ -27,7 +28,7 @@ const unsupported = (message, reason) => ({ unsupported: { message, reason, exam
  * Returns { summary, steps, provider, latencyMs, privacy } or { unsupported: { message, reason, examples } }.
  * `steps` still hold selectors and ranges: the resolver makes them real.
  */
-export async function planIntent({ text, workspace }) {
+export async function planIntent({ text, workspace, allowAi = true }) {
     const started = engineConfig.now();
 
     if (looksLikeInjection(text)) {
@@ -41,7 +42,8 @@ export async function planIntent({ text, workspace }) {
         return { ...local, provider: "local", latencyMs: engineConfig.now() - started, privacy: { sentToAi: false, aiSaw: null, tokens: [] } };
     }
 
-    if (!(await anyConfigured())) {
+    // `allowAi: false` is for the eval check: it must never spend a provider's quota or send text out
+    if (!allowAi || !(await anyConfigured())) {
         return unsupported("I couldn't match that to something I can do, and no AI provider is set up to try harder.", "no_provider");
     }
 

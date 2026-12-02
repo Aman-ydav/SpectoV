@@ -4,7 +4,7 @@ import { Payment } from "../models/payment.model.js";
 import { ApiError } from "../utils/apiError.js";
 import { appendAudit, maskArgs } from "../intent/audit.js";
 import { advanceRun, cancelRun, reportUiStep } from "../intent/executor.js";
-import { getAction } from "../intent/registry.js";
+import { getAction, permissionOf } from "../intent/registry.js";
 import { EXAMPLES, planIntent } from "../intent/planner/index.js";
 import { bindPayment, finishPlan, resolvePlan } from "../intent/resolver.js";
 import { validateStep } from "../intent/validator.js";
@@ -51,10 +51,10 @@ const cleanContext = (c = {}) => ({
 });
 
 // ── plan ─────────────────────────────────────────────────────
-export async function planRun(req, { text, context }) {
+export async function planRun(req, { text, context }, { allowAi = true } = {}) {
     const ctx = ctxOf(req);
     const ctxIn = cleanContext(context);
-    const plan = await planIntent({ text, workspace: req.workspace });
+    const plan = await planIntent({ text, workspace: req.workspace, allowAi });
     if (plan.unsupported) return { run: null, unsupported: plan.unsupported };
 
     const { steps: resolved, note } = await resolvePlan(ctx, plan.steps, ctxIn);
@@ -64,6 +64,17 @@ export async function planRun(req, { text, context }) {
 
     const steps = finishPlan(resolved, ctxIn);
     for (const step of steps) {
+        // Don't ask someone which payment they meant for something their role may not do at all
+        if (step.status === "needs_clarification") {
+            const action = getAction(step.action);
+            const needed = permissionOf(action, step.args);
+            if (needed && !ctx.permissions.includes(needed)) {
+                step.decision = { state: "denied", reason: `Your role (${ctx.role}) can't ${action.deny ?? "do that"}.`, approvalReason: null };
+                step.status = "denied";
+                step.clarification = null;
+            }
+            continue;
+        }
         if (step.status !== "pending") continue; // blocked, skipped and needs-clarification are already decided
         const decision = await validateStep(ctx, getAction(step.action), step.args);
         step.decision = decision;

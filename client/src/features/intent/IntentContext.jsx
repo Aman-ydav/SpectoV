@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createPortal } from "react-dom";
 import { useDispatch, useStore } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/useReducedMotion.js";
 import { api } from "@/store/api.js";
 import { clearRun, openDock, planFailed, planFinished, planStarted, setDriving, setError, setLive, setRun, setText } from "@/store/intentSlice.js";
 import { closeCommand, openCommand } from "@/store/uiSlice.js";

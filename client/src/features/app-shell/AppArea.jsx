@@ -1,15 +1,19 @@
+import { lazy } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states.jsx";
-import ActivityPage from "@/features/activity/ActivityPage.jsx";
-import ApprovalsPage from "@/features/approvals/ApprovalsPage.jsx";
-import CustomersPage from "@/features/customers/CustomersPage.jsx";
-import OverviewPage from "@/features/overview/OverviewPage.jsx";
-import PaymentsPage from "@/features/payments/PaymentsPage.jsx";
-import ReportsPage from "@/features/reports/ReportsPage.jsx";
-import SettingsPage from "@/features/settings/SettingsPage.jsx";
 import AppLayout from "./AppLayout.jsx";
+
+// Each page is its own chunk: the shell paints first, a page loads when you open it.
+const ActivityPage = lazy(() => import("@/features/activity/ActivityPage.jsx"));
+const ApprovalsPage = lazy(() => import("@/features/approvals/ApprovalsPage.jsx"));
+const EvalPage = lazy(() => import("@/features/eval/EvalPage.jsx"));
+const CustomersPage = lazy(() => import("@/features/customers/CustomersPage.jsx"));
+const OverviewPage = lazy(() => import("@/features/overview/OverviewPage.jsx"));
+const PaymentsPage = lazy(() => import("@/features/payments/PaymentsPage.jsx"));
+const ReportsPage = lazy(() => import("@/features/reports/ReportsPage.jsx"));
+const SettingsPage = lazy(() => import("@/features/settings/SettingsPage.jsx"));
 
 function AppNotFound() {
     return (
@@ -37,6 +41,7 @@ export default function AppArea() {
                 <Route path="reports" element={<ReportsPage />} />
                 <Route path="activity" element={<ActivityPage />} />
                 <Route path="approvals" element={<ApprovalsPage />} />
+                <Route path="eval" element={<EvalPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<AppNotFound />} />
             </Route>

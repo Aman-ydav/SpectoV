@@ -19,6 +19,10 @@ const envSchema = z.object({
     // Frontend origin(s) allowed by CORS, comma separated
     CLIENT_URL: z.string().min(1).default("http://localhost:5173"),
 
+    // How many reverse proxies sit in front of the API. 1 = Render only; 2 = Vercel rewrite -> Render
+    // (so rate limits see the visitor's real IP, not Vercel's). 0 = none (local dev).
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+
     // Auth
     ACCESS_TOKEN_SECRET: z.string().min(32, "ACCESS_TOKEN_SECRET must be at least 32 characters"),
     ACCESS_TOKEN_EXPIRY: z.string().default("15m"),

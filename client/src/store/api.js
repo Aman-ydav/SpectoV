@@ -74,7 +74,7 @@ const ALL_DATA_TAGS = ["Payments", "Customers", "Reports", "Approvals", "Overvie
 const apiSlice = createApi({
     reducerPath: "api",
     baseQuery,
-    tagTypes: ["Me", ...ALL_DATA_TAGS, "Audit", "Run"],
+    tagTypes: ["Me", ...ALL_DATA_TAGS, "Audit", "Run", "Eval"],
     endpoints: (builder) => ({
         // â”€â”€ health (no auth)
         getHealth: builder.query({ query: () => "/health" }),
@@ -233,6 +233,16 @@ const apiSlice = createApi({
             query: () => "/audit/summary", // { count, headHash, firstTs, lastTs }
             providesTags: ["Audit"],
         }),
+
+        // the eval check (docs/04 §6): "N of M intents handled correctly"
+        getEvalLatest: builder.query({
+            query: () => "/eval/latest", // { run | null, running }; run.cases only for admins
+            providesTags: ["Eval"],
+        }),
+        runEval: builder.mutation({
+            query: () => ({ url: "/eval/run", method: "POST" }),
+            invalidatesTags: ["Eval"],
+        }),
     }),
 });
 
@@ -281,4 +291,6 @@ export const {
     useLazyVerifyAuditQuery,
     useGetAuditSummaryQuery,
     useGetIntentStatsQuery,
+    useGetEvalLatestQuery,
+    useRunEvalMutation,
 } = apiSlice;

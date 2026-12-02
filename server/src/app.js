@@ -14,8 +14,10 @@ import apiRoutes from "./routes/index.js";
 
 const app = express();
 
-// Render / Vercel sit behind a proxy: needed for correct client IPs (rate limiting) and secure cookies
-app.set("trust proxy", 1);
+// Render / Vercel sit behind a proxy: needed for correct client IPs (rate limiting) and secure cookies.
+// The number of hops comes from the environment (see docs/13-DEPLOY.md): a wrong value would make every
+// visitor share one IP and one rate-limit bucket.
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 app.disable("x-powered-by");
 
 app.use(requestId);

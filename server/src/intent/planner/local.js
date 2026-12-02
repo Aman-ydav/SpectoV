@@ -190,7 +190,8 @@ function planActions(t, index) {
 
         if (verb === "refund") {
             if (BULK.test(clause) || (!own && !prev)) return REFUSE; // "refund everything" is not something we do
-            const sel = own ? selector : { sameAs: prev.pos };
+            // "Refund Priya's FAILED payment" must not quietly refund a different (succeeded) one: keep the status the user said
+            const sel = own ? { ...selector, ...(status ? { status } : {}) } : { sameAs: prev.pos };
             steps.push(step("payments.refund", { payment: sel }));
             prev = { verb, pos: steps.length - 1 };
         } else if (verb === "retry") {

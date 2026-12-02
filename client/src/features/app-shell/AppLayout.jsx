@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TableSkeleton } from "@/components/states.jsx";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Wordmark } from "@/components/Wordmark.jsx";
@@ -84,7 +85,9 @@ export default function AppLayout() {
                 <div className="flex min-w-0 flex-1 flex-col">
                     <TopBar onOpenNav={() => setMobileNav(true)} />
                     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8">
-                        <Outlet />
+                        <Suspense fallback={<TableSkeleton rows={5} cols={4} />}>
+                            <Outlet />
+                        </Suspense>
                     </main>
                 </div>
             </div>

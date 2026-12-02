@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, ShieldCheck, X } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/PageHeader.jsx";
@@ -75,6 +75,17 @@ export default function ApprovalsPage() {
                                         <p className="text-sm text-muted-foreground">
                                             {a.status === "approved" ? "Approved" : "Rejected"} by {a.decidedByName ?? "an admin"}
                                             {a.reason ? `: "${a.reason}"` : ""}
+                                        </p>
+                                    ) : null}
+                                    {a.status === "approved" && a.execution ? (
+                                        <p
+                                            data-testid="approval-execution"
+                                            className={cn("flex items-center gap-1.5 text-sm font-medium", a.execution.status === "failed" ? "text-danger-ink" : "text-success-ink")}
+                                        >
+                                            {a.execution.status === "failed" ? <CircleAlert className="size-4" aria-hidden="true" /> : <CircleCheck className="size-4" aria-hidden="true" />}
+                                            {a.execution.status === "failed"
+                                                ? `Refund didn't go through: ${a.execution.message || "the payment gateway didn't respond"}`
+                                                : a.execution.message || "Refund sent ✓"}
                                         </p>
                                     ) : null}
                                 </div>

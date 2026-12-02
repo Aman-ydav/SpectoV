@@ -19,3 +19,4 @@ export const get = asyncHandler(async (req, res) => ok(res, await intents.getRun
 export const list = asyncHandler(async (req, res) => ok(res, await intents.listRuns(req, req.valid.query)));
 export const active = asyncHandler(async (req, res) => ok(res, await intents.activeRun(req)));
 export const providers = asyncHandler(async (_req, res) => ok(res, await intents.providers()));
+export const stats = asyncHandler(async (req, res) => ok(res, await intents.intentStats(req)));

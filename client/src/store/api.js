@@ -177,7 +177,7 @@ const apiSlice = createApi({
         }),
         decideApproval: builder.mutation({
             query: ({ id, decision, reason }) => ({ url: `/approvals/${id}/decide`, method: "POST", body: { decision, reason } }),
-            invalidatesTags: onSuccess(["Approvals", "Overview", "Payments"]),
+            invalidatesTags: onSuccess(["Approvals", "Overview", "Payments", "Run", "Audit"]),
         }),
 
         // intent engine (docs/12-M2-CONTRACT.md). The run itself lives in the intent slice; these are the calls.
@@ -212,6 +212,10 @@ const apiSlice = createApi({
             query: () => "/intents/active", // { run | null }: drives the resume banner
             providesTags: [{ type: "Run", id: "ACTIVE" }],
         }),
+        getIntentStats: builder.query({
+            query: () => "/intents/stats", // { scope, runs, clicks:{manual,dwim,saved}, last7, topActions }
+            providesTags: ["Run"],
+        }),
         getIntentProviders: builder.query({
             query: () => "/intents/providers",
         }),
@@ -223,6 +227,11 @@ const apiSlice = createApi({
         }),
         verifyAudit: builder.query({
             query: () => "/audit/verify",
+            providesTags: ["Audit"],
+        }),
+        getAuditSummary: builder.query({
+            query: () => "/audit/summary", // { count, headHash, firstTs, lastTs }
+            providesTags: ["Audit"],
         }),
     }),
 });
@@ -269,4 +278,7 @@ export const {
     useGetIntentProvidersQuery,
     useGetAuditQuery,
     useVerifyAuditQuery,
+    useLazyVerifyAuditQuery,
+    useGetAuditSummaryQuery,
+    useGetIntentStatsQuery,
 } = apiSlice;

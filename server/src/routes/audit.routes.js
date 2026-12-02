@@ -7,6 +7,7 @@ import * as c from "../controllers/audit.controller.js";
 const router = Router();
 
 router.get("/", can("audit:read"), validate({ query: v.auditQuery }), c.list);
+router.get("/summary", can("audit:read"), c.summary);
 router.get("/verify", can("audit:read"), c.verify);
 router.get("/export.csv", can("audit:read"), c.exportCsv);
 

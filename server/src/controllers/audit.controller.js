@@ -10,6 +10,11 @@ export const list = asyncHandler(async (req, res) => {
     ok(res, await audit.listAudit(req.workspace, req.valid.query));
 });
 
+export const summary = asyncHandler(async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    ok(res, await audit.auditSummary(req.workspace));
+});
+
 export const verify = asyncHandler(async (req, res) => {
     res.set("Cache-Control", "no-store");
     ok(res, await audit.verifyAudit(req.workspace));

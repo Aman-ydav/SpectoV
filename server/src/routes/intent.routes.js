@@ -10,6 +10,7 @@ const router = Router();
 
 router.get("/active", c.active); // before "/:id" so "active" isn't read as an id
 router.get("/providers", c.providers);
+router.get("/stats", c.stats);
 router.get("/", validate({ query: v.runsQuery }), c.list);
 router.post("/plan", intentLimiter, validate({ body: v.planBody }), c.plan);
 

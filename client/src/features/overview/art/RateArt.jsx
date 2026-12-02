@@ -46,7 +46,7 @@ export default function RateArt({ width, height, theme, rate = 0.95, tone = "suc
                             className="ov-rate-arc"
                         />
                     </svg>
-                    <span className="ov-rate-tick" data-on={s.tick || undefined}>
+                    <span className="ov-rate-tick" data-tone={tone} data-on={s.tick || undefined}>
                         <Icon name="check" size={20} stroke={2.25} />
                     </span>
                 </div>

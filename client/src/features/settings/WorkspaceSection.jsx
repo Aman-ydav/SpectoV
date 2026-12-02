@@ -1,4 +1,6 @@
+import { Wand2 } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useSetChaosMutation } from "@/store/api.js";
@@ -32,6 +34,25 @@ export function WorkspaceSection() {
                     </p>
                 </div>
                 <Switch id="chaos-switch" checked={enabled} onCheckedChange={onChange} disabled={isLoading} aria-describedby="chaos-help" />
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary/50 p-3.5">
+                <p className="max-w-md text-sm text-muted-foreground">
+                    {enabled
+                        ? "Try it: Dwim refunds a payment and adds a note, the notification step fails, and everything is undone."
+                        : "Turn the switch on first, then run the recovery demo: a refund and a note go through, the notification fails, and Dwim undoes the first two."}
+                </p>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!enabled}
+                    onClick={() => {
+                        // Fill the bar through the store (what the bar reads) and open it, then also announce it for any listener.
+                        const text = "Refund Kavya's ₹1,250 payment, add a note and notify the customer";
+                        window.dispatchEvent(new CustomEvent("dwim:ask", { detail: { text } }));
+                    }}
+                >
+                    <Wand2 /> Try the recovery demo
+                </Button>
             </div>
         </SettingsSection>
     );

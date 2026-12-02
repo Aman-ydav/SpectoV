@@ -18,6 +18,19 @@ const approvalSchema = new mongoose.Schema(
         decidedByName: { type: String, default: null },
         decidedAt: { type: Date, default: null },
         reason: { type: String, default: null, maxlength: 200 },
+        // What happened when an approved request was carried out (M3): null until then
+        execution: {
+            type: new mongoose.Schema(
+                {
+                    status: { type: String, enum: ["succeeded", "failed"], required: true },
+                    message: { type: String, required: true, maxlength: 300 },
+                    refundId: { type: String, default: undefined },
+                    at: { type: Date, default: Date.now },
+                },
+                { _id: false }
+            ),
+            default: null,
+        },
     },
     { timestamps: true }
 );

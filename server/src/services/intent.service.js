@@ -10,6 +10,7 @@ import { bindPayment, finishPlan, resolvePlan } from "../intent/resolver.js";
 import { validateStep } from "../intent/validator.js";
 import { providerStatus } from "../intent/llm/provider.js";
 import { auditEventDto, runSummaryDto, runToDto } from "../intent/dto.js";
+import { addDaysYmd, ymdInTz } from "../utils/dates.js";
 
 /**
  * Orchestrates one run's life: plan → (clarify) → run → advance... The pieces live in /intent;
@@ -208,4 +209,53 @@ export async function activeRun(req) {
 
 export async function providers() {
     return { providers: await providerStatus(), local: { ready: true } };
+}
+
+// ── stats: how much clicking Dwim saved ──────────────────────
+const STARTED = ["succeeded", "partial", "rolled_back", "failed", "running"];
+const DELIVERED = ["succeeded", "partial"]; // a rolled-back run saved nothing
+const ACTION_LABEL = {
+    "nav.go": "Go to a page",
+    "payments.filter": "Filter payments",
+    "payments.open": "Open a payment",
+    "payments.refund": "Refund a payment",
+    "payments.retry": "Retry a payment",
+    "payments.note": "Add a note",
+    "payments.notify": "Notify a customer",
+    "reports.create": "Build a report",
+    "reports.show": "Open reports",
+    "customers.search": "Search customers",
+};
+
+export async function intentStats(req) {
+    const admin = req.role === "admin";
+    const filter = { workspaceId: req.workspace._id, status: { $in: STARTED } };
+    if (!admin) filter.userId = req.user._id;
+    const runs = await IntentRun.find(filter).sort({ createdAt: -1 }).limit(5000).select("status clicks createdAt steps.action steps.status").lean();
+
+    const tz = req.workspace.timezone;
+    const today = ymdInTz(new Date(), tz);
+    const last7 = Array.from({ length: 7 }, (_, k) => ({ date: addDaysYmd(today, k - 6), runs: 0, saved: 0 }));
+    const byDate = new Map(last7.map((d) => [d.date, d]));
+
+    const out = { scope: admin ? "workspace" : "you", runs: runs.length, succeeded: 0, partial: 0, rolledBack: 0, clicks: { manual: 0, dwim: 0, saved: 0 }, last7, topActions: [] };
+    const counts = new Map();
+    for (const run of runs) {
+        const day = byDate.get(ymdInTz(run.createdAt, tz));
+        if (day) day.runs += 1;
+        if (run.status === "rolled_back") out.rolledBack += 1;
+        if (!DELIVERED.includes(run.status)) continue;
+        out[run.status] += 1;
+        const manual = run.clicks?.manual ?? 0;
+        out.clicks.manual += manual;
+        out.clicks.dwim += 1;
+        if (day) day.saved += Math.max(0, manual - 1);
+        for (const s of run.steps) if (s.status === "succeeded") counts.set(s.action, (counts.get(s.action) ?? 0) + 1);
+    }
+    out.clicks.saved = Math.max(0, out.clicks.manual - out.clicks.dwim);
+    out.topActions = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 5)
+        .map(([action, count]) => ({ action, title: ACTION_LABEL[action] ?? action, count }));
+    return out;
 }

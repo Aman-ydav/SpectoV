@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
+import { openCommand } from "@/store/uiSlice.js";
 import { toggleCommand } from "@/store/uiSlice.js";
+import { setText } from "@/store/intentSlice.js";
 import { IntentDialog } from "./IntentDialog.jsx";
 import { IntentProvider } from "./IntentContext.jsx";
 import { ResumeBanner } from "./ResumeBanner.jsx";
@@ -24,8 +26,18 @@ export function IntentBar() {
                 dispatch(toggleCommand());
             }
         };
+        // Anything on the page can say "ask Dwim this": `dwim:ask` with { text } opens the bar with the sentence typed.
+        const onAsk = (e) => {
+            const text = String(e.detail?.text ?? "").slice(0, 500);
+            if (text) dispatch(setText(text));
+            dispatch(openCommand());
+        };
         window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
+        window.addEventListener("dwim:ask", onAsk);
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            window.removeEventListener("dwim:ask", onAsk);
+        };
     }, [dispatch]);
 
     return (

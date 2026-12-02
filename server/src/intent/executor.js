@@ -58,7 +58,7 @@ function toError(err, action) {
 }
 
 // ── outcome text ─────────────────────────────────────────────
-function buildOutcome(steps) {
+export function buildOutcome(steps) {
     const ok = (name) => steps.filter((s) => s.action === name && s.status === "succeeded");
     const refunds = ok("payments.refund").length;
     const waiting = steps.filter((s) => s.status === "approval_requested").length;
@@ -77,7 +77,8 @@ function buildOutcome(steps) {
         .filter((s) => s.kind === "server" && s.status === "succeeded")
         .map((s) => `${s.title} ✓`)
         .concat(steps.filter((s) => s.status === "approval_requested").map((s) => `${s.title}: ${s.decision.approvalReason ?? "waiting for approval"}`))
-        .concat(steps.filter((s) => s.status === "denied" || s.status === "blocked").map((s) => `${s.title}: ${s.decision.reason}`));
+        .concat(steps.filter((s) => s.status === "denied" || s.status === "blocked").map((s) => `${s.title}: ${s.decision.reason}`))
+        .concat(steps.filter((s) => s.status === "failed").map((s) => `${s.title}: ${s.error?.message ?? "didn't go through"}`));
 
     const open = ok("payments.open")[0];
     const report = ok("reports.create")[0];

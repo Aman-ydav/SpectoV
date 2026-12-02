@@ -13,6 +13,7 @@ import { usePageTitle } from "@/lib/usePageTitle.js";
 import { useGetOverviewQuery } from "@/store/api.js";
 import { openCommand } from "@/store/uiSlice.js";
 import { useSession } from "@/features/auth/useSession.js";
+import { ClicksSaved } from "./ClicksSaved.jsx";
 import { KpiCard } from "./KpiCard.jsx";
 import { TrendChart } from "./TrendChart.jsx";
 
@@ -330,6 +331,8 @@ export default function OverviewPage() {
                         <FailureReasons reasons={query.data.failureReasons} />
                         <RecentFailures items={query.data.recentFailures} canRetry={can("payments:retry")} ask={ask} />
                     </div>
+
+                    <ClicksSaved />
                 </>
             )}
         </div>

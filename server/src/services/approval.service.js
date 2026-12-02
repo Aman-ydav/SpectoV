@@ -1,5 +1,6 @@
 import { Approval } from "../models/approval.model.js";
 import { ApiError } from "../utils/apiError.js";
+import { settleApproval } from "../intent/approvals.js";
 
 // isMine lets the UI hide Approve/Reject on your own request (the server still enforces it)
 export const approvalToDto = (a, userId) => ({
@@ -12,6 +13,8 @@ export const approvalToDto = (a, userId) => ({
     requestedByName: a.requestedByName,
     decidedByName: a.decidedByName ?? null,
     reason: a.reason ?? null,
+    // What happened when an approved request was carried out (null until then, and for rejected ones)
+    execution: a.execution ? { status: a.execution.status, message: a.execution.message, ...(a.execution.refundId ? { refundId: a.execution.refundId } : {}) } : null,
     createdAt: a.createdAt,
 });
 
@@ -31,7 +34,7 @@ export async function listApprovals(req, { status, page, limit }) {
 /**
  * Maker-checker: an admin approves or rejects a pending request. Rules enforced here:
  * can't decide twice, can't decide your own request, decision is atomic (no double-approve).
- * (Executing an approved refund is wired to the intent engine in M3.)
+ * After the decision, an approved refund is carried out (and a rejection recorded) by intent/approvals.js.
  */
 export async function decideApproval(req, id, { decision, reason }) {
     const approval = await Approval.findOne({ _id: id, workspaceId: req.workspace._id });
@@ -47,5 +50,10 @@ export async function decideApproval(req, id, { decision, reason }) {
         { new: true }
     ).lean();
     if (!updated) throw new ApiError(409, "This request was just decided by someone else");
-    return approvalToDto(updated, req.user._id);
+
+    // Carry out (or record) the decision. This never throws for a business failure: it stores it on the approval.
+    const ctx = { workspace: req.workspace, user: req.user, role: req.role, permissions: req.permissions, requestId: req.id };
+    await settleApproval(ctx, updated);
+    const settled = await Approval.findById(id).lean();
+    return approvalToDto(settled, req.user._id);
 }

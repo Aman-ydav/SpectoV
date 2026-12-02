@@ -51,4 +51,5 @@ export const auditQuery = z.object({
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(50),
     runId: optionalQuery(objectIdSchema),
+    type: optionalQuery(z.string().regex(/^[a-z]+\.[a-z_]+$/, "Not a known event type").max(40)),
 });

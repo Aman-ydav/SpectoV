@@ -2,6 +2,7 @@ import { Link, Route, Routes } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states.jsx";
+import ActivityPage from "@/features/activity/ActivityPage.jsx";
 import ApprovalsPage from "@/features/approvals/ApprovalsPage.jsx";
 import CustomersPage from "@/features/customers/CustomersPage.jsx";
 import OverviewPage from "@/features/overview/OverviewPage.jsx";
@@ -34,6 +35,7 @@ export default function AppArea() {
                 <Route path="payments" element={<PaymentsPage />} />
                 <Route path="customers" element={<CustomersPage />} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="activity" element={<ActivityPage />} />
                 <Route path="approvals" element={<ApprovalsPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="*" element={<AppNotFound />} />
